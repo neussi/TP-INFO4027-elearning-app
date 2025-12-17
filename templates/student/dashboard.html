@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Étudiant - E-Learning{% endblock %}
+
+{% block content %}
+<div class="min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="mb-12 animate-fade-in">
+            <div class="flex items-center gap-4 mb-4">
+                <div class="w-16 h-16 bg-gradient-to-br from-ocean-500 to-sunset-500 rounded-2xl flex items-center justify-center animate-float">
+                    <i class="fas fa-user-graduate text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-4xl font-black text-gray-900">
+                        Bienvenue, <span class="gradient-text">{{ request.user.get_full_name }}</span>!
+                    </h1>
+                    <p class="text-gray-600 font-mono text-sm mt-1">{{ request.user.get_level_display }} - Dashboard Étudiant</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 animate-slide-up">
+            <!-- Stat 1 -->
+            <div class="group relative">
+                <div class="absolute inset-0 bg-gradient-to-br from-ocean-400 to-ocean-600 rounded-3xl blur-xl opacity-20 group-hover:opacity-40 transition-opacity"></div>
+                <div class="relative glass rounded-3xl p-8 hover-lift">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-14 h-14 bg-gradient-to-br from-ocean-500 to-ocean-600 rounded-2xl flex items-center justify-center group-hover:rotate-6 transition-transform">
+                            <i class="fas fa-book text-white text-2xl"></i>
+                        </div>
+                        <span class="text-5xl font-black text-gray-900">{{ total_enrollments }}</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-700">Cours inscrits</h3>
+                </div>
+            </div>
+
+            <!-- Stat 2 -->
+            <div class="group relative">
+                <div class="absolute inset-0 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-3xl blur-xl opacity-20 group-hover:opacity-40 transition-opacity"></div>
+                <div class="relative glass rounded-3xl p-8 hover-lift">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl flex items-center justify-center group-hover:rotate-6 transition-transform">
+                            <i class="fas fa-check-circle text-white text-2xl"></i>
+                        </div>
+                        <span class="text-5xl font-black text-gray-900">{{ completed_courses }}</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-700">Cours complétés</h3>
+                </div>
+            </div>
+
+            <!-- Stat 3 -->
+            <div class="group relative">
+                <div class="absolute inset-0 bg-gradient-to-br from-sunset-400 to-sunset-600 rounded-3xl blur-xl opacity-20 group-hover:opacity-40 transition-opacity"></div>
+                <div class="relative glass rounded-3xl p-8 hover-lift">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-14 h-14 bg-gradient-to-br from-sunset-500 to-sunset-600 rounded-2xl flex items-center justify-center group-hover:rotate-6 transition-transform">
+                            <i class="fas fa-bell text-white text-2xl"></i>
+                        </div>
+                        <span class="text-5xl font-black text-gray-900">{{ notifications.count }}</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-700">Notifications</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Main Content -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- Mes Cours -->
+                <div class="glass rounded-2xl overflow-hidden border border-gray-200 animate-scale-in">
+                    <div class="bg-gradient-to-r from-ocean-50 to-sunset-50 px-6 py-5 border-b border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-2xl font-black text-gray-900 flex items-center gap-3">
+                                <i class="fas fa-graduation-cap text-ocean-600"></i>
+                                Mes cours en cours
+                            </h2>
+                            <a href="{% url 'my_courses' %}" class="group px-4 py-2 bg-gradient-to-r from-ocean-500 to-ocean-600 text-white rounded-xl font-bold text-sm hover:scale-105 transition-transform">
+                                Voir tout
+                                <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="p-6">
+                        {% if enrollments %}
+                            <div class="space-y-4">
+                                {% for enrollment in enrollments %}
+                                    <div class="group glass-dark rounded-xl p-5 hover-lift border border-white/10">
+                                        <div class="flex items-start gap-4">
+                                            {% if enrollment.course.thumbnail %}
+                                                <img src="{{ enrollment.course.thumbnail.url }}" alt="{{ enrollment.course.title }}" class="w-24 h-24 object-cover rounded-xl group-hover:scale-105 transition-transform">
+                                            {% else %}
+                                                <div class="w-24 h-24 bg-gradient-to-br from-ocean-100 to-sunset-100 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform">
+                                                    <i class="fas fa-book text-ocean-500 text-3xl"></i>
+                                                </div>
+                                            {% endif %}
+
+                                            <div class="flex-1 min-w-0">
+                                                <div class="flex items-center gap-2 mb-3">
+                                                    <span class="px-3 py-1 bg-ocean-500 text-white text-xs font-bold rounded-lg">
+                                                        {{ enrollment.course.get_level_display }}
+                                                    </span>
+                                                    {% if enrollment.completed %}
+                                                        <span class="px-3 py-1 bg-emerald-500 text-white text-xs font-bold rounded-lg flex items-center gap-1">
+                                                            <i class="fas fa-check"></i>
+                                                            Complété
+                                                        </span>
+                                                    {% endif %}
+                                                </div>
+                                                <h3 class="text-lg font-bold text-white mb-2 group-hover:text-ocean-400 transition-colors">
+                                                    <a href="{% url 'course_detail' enrollment.course.slug %}">
+                                                        {{ enrollment.course.title }}
+                                                    </a>
+                                                </h3>
+                                                <p class="text-sm text-gray-400 mb-4 font-mono">{{ enrollment.course.teacher.get_full_name }}</p>
+
+                                                <div class="mb-3">
+                                                    <div class="flex justify-between text-xs text-gray-400 mb-2 font-mono">
+                                                        <span>Progression</span>
+                                                        <span class="font-bold text-white">{{ enrollment.progress }}%</span>
+                                                    </div>
+                                                    <div class="w-full bg-white/10 rounded-full h-3 overflow-hidden">
+                                                        <div class="h-full bg-gradient-to-r from-ocean-500 to-sunset-500 rounded-full transition-all" style="width: {{ enrollment.progress }}%"></div>
+                                                    </div>
+                                                </div>
+
+                                                <a href="{% url 'course_detail' enrollment.course.slug %}" class="inline-flex items-center gap-2 text-ocean-400 hover:text-ocean-300 font-bold text-sm transition-colors">
+                                                    Continuer
+                                                    <i class="fas fa-arrow-right"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-16">
+                                <div class="w-24 h-24 bg-gradient-to-br from-ocean-100 to-sunset-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <i class="fas fa-book text-ocean-500 text-4xl"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold text-gray-900 mb-3">Aucun cours inscrit</h3>
+                                <p class="text-gray-600 mb-6">Commencez votre apprentissage en vous inscrivant à un cours</p>
+                                <a href="{% url 'courses_list' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-ocean-500 to-sunset-500 text-white rounded-xl font-bold hover:scale-105 transition-transform">
+                                    <i class="fas fa-compass"></i>
+                                    Explorer les cours
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Cours Recommandés -->
+                <div class="glass rounded-2xl overflow-hidden border border-gray-200">
+                    <div class="bg-gradient-to-r from-emerald-50 to-ocean-50 px-6 py-5 border-b border-gray-200">
+                        <h2 class="text-2xl font-black text-gray-900 flex items-center gap-3">
+                            <i class="fas fa-star text-emerald-600"></i>
+                            Cours recommandés pour vous
+                        </h2>
+                    </div>
+
+                    <div class="p-6">
+                        {% if recommended_courses %}
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {% for course in recommended_courses %}
+                                    <a href="{% url 'course_detail' course.slug %}" class="group glass hover-lift rounded-xl overflow-hidden border border-gray-200">
+                                        {% if course.thumbnail %}
+                                            <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-36 object-cover group-hover:scale-105 transition-transform">
+                                        {% else %}
+                                            <div class="w-full h-36 bg-gradient-to-br from-ocean-100 to-sunset-100 flex items-center justify-center">
+                                                <i class="fas fa-book text-ocean-500 text-4xl"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div class="p-4">
+                                            <span class="inline-block px-3 py-1 bg-ocean-500 text-white text-xs font-bold rounded-lg mb-3">
+                                                {{ course.get_level_display }}
+                                            </span>
+                                            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-ocean-600 transition-colors line-clamp-2">
+                                                {{ course.title }}
+                                            </h4>
+                                            <p class="text-sm text-gray-600 font-mono">{{ course.teacher.get_full_name }}</p>
+                                        </div>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-gray-500 text-center py-12">Aucun cours recommandé pour le moment</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Notifications -->
+                <div class="glass rounded-2xl overflow-hidden border border-gray-200">
+                    <div class="bg-gradient-to-r from-sunset-50 to-pink-50 px-6 py-5 border-b border-gray-200">
+                        <h2 class="text-xl font-black text-gray-900 flex items-center gap-3">
+                            <i class="fas fa-bell text-sunset-600"></i>
+                            Notifications
+                        </h2>
+                    </div>
+
+                    <div class="p-4 max-h-96 overflow-y-auto">
+                        {% if notifications %}
+                            <div class="space-y-3">
+                                {% for notification in notifications %}
+                                    <div class="p-4 {% if not notification.is_read %}bg-ocean-50{% else %}bg-gray-50{% endif %} rounded-xl border border-gray-200">
+                                        <div class="flex items-start gap-3">
+                                            <div class="w-2 h-2 bg-ocean-500 rounded-full mt-2 {% if notification.is_read %}opacity-30{% endif %}"></div>
+                                            <div class="flex-1 min-w-0">
+                                                <h4 class="font-bold text-sm text-gray-900 mb-1">{{ notification.title }}</h4>
+                                                <p class="text-xs text-gray-600 mb-2 line-clamp-2">{{ notification.message }}</p>
+                                                <p class="text-xs text-gray-500 font-mono">{{ notification.created_at|timesince }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <a href="{% url 'notifications_list' %}" class="block mt-4 text-center text-sm text-ocean-600 hover:text-ocean-700 font-bold">
+                                Voir toutes les notifications
+                            </a>
+                        {% else %}
+                            <p class="text-gray-500 text-center py-12 text-sm">Aucune notification</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- CTA Card -->
+                <div class="relative overflow-hidden rounded-2xl shadow-xl">
+                    <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-ocean-900 to-slate-900">
+                        <div class="absolute inset-0 opacity-20" style="background-image: url('data:image/svg+xml,%3Csvg width=%2760%27 height=%2760%27 viewBox=%270 0 60 60%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cg fill=%27none%27 fill-rule=%27evenodd%27%3E%3Cg fill=%27%23ffffff%27 fill-opacity=%270.4%27%3E%3Cpath d=%27M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+                    </div>
+                    <div class="relative p-8 text-center">
+                        <div class="w-14 h-14 bg-gradient-to-br from-ocean-400 to-sunset-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-compass text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Explorer plus de cours</h3>
+                        <p class="text-gray-300 text-sm mb-6">Découvrez de nouveaux cours adaptés à votre niveau</p>
+                        <a href="{% url 'courses_list' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-white text-gray-900 rounded-xl font-bold hover:scale-105 transition-transform">
+                            <i class="fas fa-arrow-right"></i>
+                            Parcourir
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

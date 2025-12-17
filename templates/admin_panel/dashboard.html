@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - E-Learning{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-8">Administration</h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-blue-100 text-sm mb-1">Utilisateurs</p>
+                    <h3 class="text-4xl font-bold">{{ total_users }}</h3>
+                </div>
+                <i class="fas fa-users text-3xl opacity-50"></i>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-lg shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-green-100 text-sm mb-1">Etudiants</p>
+                    <h3 class="text-4xl font-bold">{{ total_students }}</h3>
+                </div>
+                <i class="fas fa-user-graduate text-3xl opacity-50"></i>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-purple-100 text-sm mb-1">Enseignants</p>
+                    <h3 class="text-4xl font-bold">{{ total_teachers }}</h3>
+                </div>
+                <i class="fas fa-chalkboard-teacher text-3xl opacity-50"></i>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-orange-100 text-sm mb-1">Cours</p>
+                    <h3 class="text-4xl font-bold">{{ total_courses }}</h3>
+                </div>
+                <i class="fas fa-book text-3xl opacity-50"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Activites recentes</h2>
+            {% if recent_activities %}
+                <div class="space-y-3">
+                    {% for activity in recent_activities %}
+                        <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded">
+                            <i class="fas fa-{{ activity.action|lower }} text-blue-600"></i>
+                            <div class="flex-1">
+                                <p class="text-sm text-gray-900">
+                                    <span class="font-semibold">{{ activity.user.get_full_name }}</span>
+                                    {{ activity.get_action_display }}
+                                </p>
+                                <p class="text-xs text-gray-500">{{ activity.timestamp|timesince }} ago</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-500 text-center py-8">Aucune activite</p>
+            {% endif %}
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Nouveaux utilisateurs (7 derniers jours)</h2>
+            <div class="text-center py-8">
+                <div class="text-5xl font-bold text-blue-600 mb-2">{{ new_users }}</div>
+                <p class="text-gray-600">nouveaux utilisateurs cette semaine</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

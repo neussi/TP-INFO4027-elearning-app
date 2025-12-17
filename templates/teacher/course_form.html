@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} un cours - Enseignant{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
+                <h2 class="text-2xl font-bold text-white">{{ action }} un cours</h2>
+            </div>
+
+            <div class="p-6">
+                <form method="post" enctype="multipart/form-data" class="space-y-6">
+                    {% csrf_token %}
+
+                    <div>
+                        <label for="id_title" class="block text-sm font-medium text-gray-700 mb-2">Titre du cours</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}<p class="mt-2 text-sm text-red-600">{{ form.title.errors.0 }}</p>{% endif %}
+                    </div>
+
+                    <div>
+                        <label for="id_description" class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}<p class="mt-2 text-sm text-red-600">{{ form.description.errors.0 }}</p>{% endif %}
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="id_level" class="block text-sm font-medium text-gray-700 mb-2">Niveau</label>
+                            {{ form.level }}
+                            {% if form.level.errors %}<p class="mt-2 text-sm text-red-600">{{ form.level.errors.0 }}</p>{% endif %}
+                        </div>
+
+                        <div>
+                            <label for="id_category" class="block text-sm font-medium text-gray-700 mb-2">Categorie</label>
+                            {{ form.category }}
+                            {% if form.category.errors %}<p class="mt-2 text-sm text-red-600">{{ form.category.errors.0 }}</p>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="id_difficulty" class="block text-sm font-medium text-gray-700 mb-2">Difficulte</label>
+                            {{ form.difficulty }}
+                            {% if form.difficulty.errors %}<p class="mt-2 text-sm text-red-600">{{ form.difficulty.errors.0 }}</p>{% endif %}
+                        </div>
+
+                        <div>
+                            <label for="id_duration" class="block text-sm font-medium text-gray-700 mb-2">Duree (heures)</label>
+                            {{ form.duration }}
+                            {% if form.duration.errors %}<p class="mt-2 text-sm text-red-600">{{ form.duration.errors.0 }}</p>{% endif %}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="id_thumbnail" class="block text-sm font-medium text-gray-700 mb-2">Image de couverture</label>
+                        {{ form.thumbnail }}
+                        {% if form.thumbnail.errors %}<p class="mt-2 text-sm text-red-600">{{ form.thumbnail.errors.0 }}</p>{% endif %}
+                    </div>
+
+                    <div>
+                        <label for="id_video_url" class="block text-sm font-medium text-gray-700 mb-2">URL de la video</label>
+                        {{ form.video_url }}
+                        {% if form.video_url.errors %}<p class="mt-2 text-sm text-red-600">{{ form.video_url.errors.0 }}</p>{% endif %}
+                    </div>
+
+                    <div>
+                        <label for="id_status" class="block text-sm font-medium text-gray-700 mb-2">Statut</label>
+                        {{ form.status }}
+                        {% if form.status.errors %}<p class="mt-2 text-sm text-red-600">{{ form.status.errors.0 }}</p>{% endif %}
+                    </div>
+
+                    <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+                        <a href="{% url 'teacher_courses' %}" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition">
+                            <i class="fas fa-times mr-2"></i>Annuler
+                        </a>
+                        <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold">
+                            <i class="fas fa-save mr-2"></i>{{ action }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

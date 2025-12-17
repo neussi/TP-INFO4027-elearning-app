@@ -712,6 +712,24 @@ Pour toute question ou problème :
 - Dashboard pour les 3 types d'utilisateurs
 - Statistiques et analytics
 
+
+## Compte tests
+
+
+ Administrateur:
+  - Username: admin
+  - Password: admin123
+  - Type: ADMIN
+
+  Enseignant:
+  - Username: enseignant
+  - Password: teacher123
+  - Type: TEACHER
+
+  Étudiant:
+  - Username: etudiant
+  - Password: student123
+  - Type: STUDENT
 ---
 
 ## TODO / Améliorations futures

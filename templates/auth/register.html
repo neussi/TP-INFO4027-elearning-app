@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Inscription - E-Learning{% endblock %}
+
+{% block content %}
+<div class="relative min-h-screen flex items-center justify-center py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+    <!-- Animated Background -->
+    <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-ocean-900 to-slate-900">
+        <div class="absolute inset-0 opacity-20" style="background-image: url('data:image/svg+xml,%3Csvg width=%2760%27 height=%2760%27 viewBox=%270 0 60 60%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cg fill=%27none%27 fill-rule=%27evenodd%27%3E%3Cg fill=%27%23ffffff%27 fill-opacity=%270.4%27%3E%3Cpath d=%27M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-ocean-500/30 rounded-full blur-3xl animate-float"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-sunset-500/30 rounded-full blur-3xl animate-float" style="animation-delay: 3s;"></div>
+    </div>
+
+    <div class="max-w-3xl w-full relative z-10 animate-scale-in">
+        <!-- Logo & Header -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-ocean-400 to-sunset-400 rounded-2xl mb-4 animate-float">
+                <i class="fas fa-rocket text-white text-3xl"></i>
+            </div>
+            <h2 class="text-4xl font-black text-white mb-2">
+                Commencez votre parcours
+            </h2>
+            <p class="text-gray-300 font-mono text-sm">
+                Créez votre compte et rejoignez des milliers d'étudiants
+            </p>
+        </div>
+
+        <!-- Register Form -->
+        <div class="glass-dark rounded-2xl shadow-2xl overflow-hidden border border-white/10">
+            <div class="p-8">
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="bg-rose-500/20 border-l-4 border-rose-500 p-4 rounded-lg backdrop-blur-sm">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-exclamation-circle text-rose-400"></i>
+                                <p class="text-sm text-rose-200">{{ form.non_field_errors.0 }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label for="id_first_name" class="block text-sm font-bold text-white">
+                                Prénom <span class="text-rose-400">*</span>
+                            </label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                                <p class="text-sm text-rose-400">{{ form.first_name.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="id_last_name" class="block text-sm font-bold text-white">
+                                Nom <span class="text-rose-400">*</span>
+                            </label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                                <p class="text-sm text-rose-400">{{ form.last_name.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="id_username" class="block text-sm font-bold text-white">
+                            Nom d'utilisateur <span class="text-rose-400">*</span>
+                        </label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <p class="text-sm text-rose-400">{{ form.username.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="id_email" class="block text-sm font-bold text-white">
+                            Email <span class="text-rose-400">*</span>
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <p class="text-sm text-rose-400">{{ form.email.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label for="id_phone" class="block text-sm font-bold text-white">
+                                Téléphone
+                            </label>
+                            {{ form.phone }}
+                            {% if form.phone.errors %}
+                                <p class="text-sm text-rose-400">{{ form.phone.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="id_level" class="block text-sm font-bold text-white">
+                                Niveau <span class="text-rose-400">*</span>
+                            </label>
+                            {{ form.level }}
+                            {% if form.level.errors %}
+                                <p class="text-sm text-rose-400">{{ form.level.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label for="id_password1" class="block text-sm font-bold text-white">
+                                Mot de passe <span class="text-rose-400">*</span>
+                            </label>
+                            {{ form.password1 }}
+                            {% if form.password1.errors %}
+                                <p class="text-sm text-rose-400">{{ form.password1.errors.0 }}</p>
+                            {% endif %}
+                            <p class="text-xs text-gray-400 font-mono">Minimum 8 caractères</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="id_password2" class="block text-sm font-bold text-white">
+                                Confirmer le mot de passe <span class="text-rose-400">*</span>
+                            </label>
+                            {{ form.password2 }}
+                            {% if form.password2.errors %}
+                                <p class="text-sm text-rose-400">{{ form.password2.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="group relative w-full py-4 px-6 bg-gradient-to-r from-ocean-500 to-sunset-500 text-white rounded-xl font-bold text-lg overflow-hidden hover:scale-105 transition-transform">
+                        <div class="absolute inset-0 bg-gradient-to-r from-ocean-600 to-sunset-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <span class="relative flex items-center justify-center gap-2">
+                            <i class="fas fa-rocket"></i>
+                            Créer mon compte
+                        </span>
+                    </button>
+                </form>
+
+                <div class="mt-8">
+                    <div class="relative">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-white/20"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-4 bg-transparent text-gray-400 font-mono">Déjà un compte?</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6">
+                        <a href="{% url 'login' %}" class="group w-full flex items-center justify-center gap-2 py-4 px-6 border-2 border-ocean-400 text-ocean-400 rounded-xl font-bold hover:bg-ocean-400/10 transition-all">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Se connecter
+                            <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 text-center">
+            <a href="{% url 'home' %}" class="inline-flex items-center gap-2 text-gray-300 hover:text-white transition-colors font-mono text-sm">
+                <i class="fas fa-arrow-left"></i>
+                Retour à l'accueil
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

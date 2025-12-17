@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>{% block title %}E-Learning Platform{% endblock %}</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ocean: {
+                            50: '#ecfeff',
+                            100: '#cffafe',
+                            200: '#a5f3fc',
+                            300: '#67e8f9',
+                            400: '#22d3ee',
+                            500: '#06b6d4',
+                            600: '#0891b2',
+                            700: '#0e7490',
+                            800: '#155e75',
+                            900: '#164e63',
+                            950: '#083344',
+                        },
+                        sunset: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            200: '#fed7aa',
+                            300: '#fdba74',
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c',
+                            800: '#9a3412',
+                            900: '#7c2d12',
+                        },
+                        electric: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    },
+                    fontFamily: {
+                        'display': ['Outfit', 'sans-serif'],
+                        'mono': ['Space Mono', 'monospace'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.6s ease-out forwards',
+                        'slide-up': 'slideUp 0.6s ease-out forwards',
+                        'slide-down': 'slideDown 0.4s ease-out forwards',
+                        'scale-in': 'scaleIn 0.4s ease-out forwards',
+                        'shimmer': 'shimmer 2s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(30px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        slideDown: {
+                            '0%': { transform: 'translateY(-20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-1000px 0' },
+                            '100%': { backgroundPosition: '1000px 0' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        glow: {
+                            '0%, 100%': { boxShadow: '0 0 20px rgba(6, 182, 212, 0.5)' },
+                            '50%': { boxShadow: '0 0 40px rgba(6, 182, 212, 0.8)' },
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: linear-gradient(180deg, #ecfeff 0%, #cffafe 100%);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #06b6d4 0%, #0891b2 100%);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #0891b2 0%, #0e7490 100%);
+        }
+
+        /* Glass Effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #06b6d4 0%, #f97316 50%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Animated Gradient Background */
+        .animated-gradient {
+            background: linear-gradient(-45deg, #06b6d4, #0891b2, #f97316, #ec4899);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Shimmer Effect */
+        .shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+
+        /* Smooth Transitions */
+        * {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Remove transition for animations */
+        [class*="animate-"] {
+            transition: none;
+        }
+
+        /* Message Progress Bar Animation */
+        @keyframes progress {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+
+        .progress-bar {
+            animation: progress 5s linear forwards;
+        }
+
+        /* Hover Lift Effect */
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Card Gradient Border */
+        .gradient-border {
+            position: relative;
+            background: white;
+            border-radius: 1rem;
+        }
+
+        .gradient-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 1rem;
+            padding: 2px;
+            background: linear-gradient(135deg, #06b6d4, #f97316);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-50 via-ocean-50 to-sunset-50">
+
+    <!-- Navbar -->
+    {% include 'components/navbar.html' %}
+
+    <br/><br/><br/><br/><br/>
+
+    <!-- Main Container -->
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        {% if request.user.is_authenticated %}
+            {% include 'components/sidebar.html' %}
+        {% endif %}
+
+        <!-- Main Content -->
+        <main class="flex-1 {% if request.user.is_authenticated %}ml-0 lg:ml-64{% endif %}">
+            <!-- Flash Messages -->
+            {% if messages %}
+                <div class="fixed top-20 right-4 z-50 space-y-3 max-w-sm w-full" id="messages-container">
+                    {% for message in messages %}
+                        <div class="message-item animate-slide-down glass-dark rounded-xl shadow-2xl overflow-hidden transform transition-all duration-500" data-message>
+                            <div class="p-4">
+                                <div class="flex items-start gap-3">
+                                    <div class="flex-shrink-0 mt-1">
+                                        <div class="w-10 h-10 rounded-lg flex items-center justify-center
+                                            {% if message.tags == 'success' %}bg-gradient-to-br from-emerald-400 to-emerald-600
+                                            {% elif message.tags == 'error' %}bg-gradient-to-br from-rose-400 to-rose-600
+                                            {% elif message.tags == 'warning' %}bg-gradient-to-br from-amber-400 to-amber-600
+                                            {% else %}bg-gradient-to-br from-ocean-400 to-ocean-600{% endif %}">
+                                            <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-times-circle{% elif message.tags == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %} text-white text-lg"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm font-medium text-white leading-relaxed">{{ message }}</p>
+                                    </div>
+                                    <button onclick="this.closest('[data-message]').remove()" class="flex-shrink-0 text-white/60 hover:text-white transition-colors">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="h-1 bg-white/20 overflow-hidden">
+                                <div class="h-full bg-white/80 progress-bar"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Breadcrumb -->
+            {% block breadcrumb %}{% endblock %}
+
+            <!-- Page Content -->
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="relative {% if request.user.is_authenticated %}ml-0 lg:ml-64{% endif %} bg-gradient-to-br from-slate-900 via-ocean-950 to-slate-900 text-white overflow-hidden">
+        <!-- Decorative Background Elements -->
+        <div class="absolute inset-0 overflow-hidden opacity-20">
+            <div class="absolute top-0 left-1/4 w-96 h-96 bg-ocean-500 rounded-full mix-blend-multiply filter blur-3xl animate-float"></div>
+            <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-sunset-500 rounded-full mix-blend-multiply filter blur-3xl animate-float" style="animation-delay: 3s;"></div>
+        </div>
+
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 relative z-10">
+            <!-- Main Footer Content -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 mb-12">
+                <!-- Brand Column -->
+                <div class="space-y-6">
+                    <div class="inline-flex items-center space-x-3 group">
+                        <div class="relative">
+                            <div class="absolute inset-0 bg-gradient-to-br from-ocean-400 to-sunset-400 rounded-xl blur-lg opacity-50 group-hover:opacity-100 transition-opacity"></div>
+                            <div class="relative w-12 h-12 bg-gradient-to-br from-ocean-500 to-sunset-500 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-graduation-cap text-white text-xl"></i>
+                            </div>
+                        </div>
+                        <span class="text-2xl font-bold gradient-text">E-Learning</span>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Votre plateforme d'apprentissage en ligne de référence pour l'excellence académique.
+                    </p>
+                    <!-- Social Links -->
+                    <div class="flex gap-3">
+                        <a href="#" class="w-10 h-10 rounded-lg bg-white/5 hover:bg-gradient-to-br hover:from-ocean-500 hover:to-ocean-600 flex items-center justify-center transition-all hover:scale-110">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-lg bg-white/5 hover:bg-gradient-to-br hover:from-ocean-500 hover:to-ocean-600 flex items-center justify-center transition-all hover:scale-110">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-lg bg-white/5 hover:bg-gradient-to-br hover:from-ocean-500 hover:to-ocean-600 flex items-center justify-center transition-all hover:scale-110">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-lg bg-white/5 hover:bg-gradient-to-br hover:from-ocean-500 hover:to-ocean-600 flex items-center justify-center transition-all hover:scale-110">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6 relative inline-block">
+                        Liens rapides
+                        <div class="absolute -bottom-2 left-0 w-12 h-1 bg-gradient-to-r from-ocean-400 to-sunset-400 rounded-full"></div>
+                    </h4>
+                    <ul class="space-y-3">
+                        <li>
+                            <a href="{% url 'home' %}" class="group text-gray-400 hover:text-white flex items-center gap-2 transition-colors">
+                                <i class="fas fa-chevron-right text-xs text-ocean-400 group-hover:translate-x-1 transition-transform"></i>
+                                Accueil
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'courses_list' %}" class="group text-gray-400 hover:text-white flex items-center gap-2 transition-colors">
+                                <i class="fas fa-chevron-right text-xs text-ocean-400 group-hover:translate-x-1 transition-transform"></i>
+                                Cours
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'about' %}" class="group text-gray-400 hover:text-white flex items-center gap-2 transition-colors">
+                                <i class="fas fa-chevron-right text-xs text-ocean-400 group-hover:translate-x-1 transition-transform"></i>
+                                À propos
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'contact' %}" class="group text-gray-400 hover:text-white flex items-center gap-2 transition-colors">
+                                <i class="fas fa-chevron-right text-xs text-ocean-400 group-hover:translate-x-1 transition-transform"></i>
+                                Contact
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Categories -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6 relative inline-block">
+                        Catégories
+                        <div class="absolute -bottom-2 left-0 w-12 h-1 bg-gradient-to-r from-ocean-400 to-sunset-400 rounded-full"></div>
+                    </h4>
+                    <ul class="space-y-3">
+                        <li>
+                            <a href="{% url 'courses_list' %}?level=L1" class="group flex items-center gap-3 text-gray-400 hover:text-white transition-colors">
+                                <div class="w-8 h-8 rounded-lg bg-white/5 group-hover:bg-gradient-to-br group-hover:from-ocean-500 group-hover:to-ocean-600 flex items-center justify-center transition-all">
+                                    <i class="fas fa-book text-xs"></i>
+                                </div>
+                                <span>Licence 1</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'courses_list' %}?level=L2" class="group flex items-center gap-3 text-gray-400 hover:text-white transition-colors">
+                                <div class="w-8 h-8 rounded-lg bg-white/5 group-hover:bg-gradient-to-br group-hover:from-ocean-500 group-hover:to-ocean-600 flex items-center justify-center transition-all">
+                                    <i class="fas fa-book text-xs"></i>
+                                </div>
+                                <span>Licence 2</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'courses_list' %}?level=L3" class="group flex items-center gap-3 text-gray-400 hover:text-white transition-colors">
+                                <div class="w-8 h-8 rounded-lg bg-white/5 group-hover:bg-gradient-to-br group-hover:from-ocean-500 group-hover:to-ocean-600 flex items-center justify-center transition-all">
+                                    <i class="fas fa-book text-xs"></i>
+                                </div>
+                                <span>Licence 3</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6 relative inline-block">
+                        Contact
+                        <div class="absolute -bottom-2 left-0 w-12 h-1 bg-gradient-to-r from-ocean-400 to-sunset-400 rounded-full"></div>
+                    </h4>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3 text-gray-400 group">
+                            <div class="w-10 h-10 rounded-lg bg-white/5 group-hover:bg-gradient-to-br group-hover:from-ocean-500 group-hover:to-ocean-600 flex items-center justify-center flex-shrink-0 transition-all">
+                                <i class="fas fa-envelope text-sm"></i>
+                            </div>
+                            <div class="pt-2">
+                                <p class="text-xs text-gray-500 mb-1">Email</p>
+                                <a href="mailto:contact@elearning.com" class="hover:text-white transition-colors text-sm">contact@elearning.com</a>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3 text-gray-400 group">
+                            <div class="w-10 h-10 rounded-lg bg-white/5 group-hover:bg-gradient-to-br group-hover:from-ocean-500 group-hover:to-ocean-600 flex items-center justify-center flex-shrink-0 transition-all">
+                                <i class="fas fa-phone text-sm"></i>
+                            </div>
+                            <div class="pt-2">
+                                <p class="text-xs text-gray-500 mb-1">Téléphone</p>
+                                <a href="tel:+237654438809" class="hover:text-white transition-colors text-sm">+237 654 438 809</a>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3 text-gray-400 group">
+                            <div class="w-10 h-10 rounded-lg bg-white/5 group-hover:bg-gradient-to-br group-hover:from-ocean-500 group-hover:to-ocean-600 flex items-center justify-center flex-shrink-0 transition-all">
+                                <i class="fas fa-map-marker-alt text-sm"></i>
+                            </div>
+                            <div class="pt-2">
+                                <p class="text-xs text-gray-500 mb-1">Adresse</p>
+                                <span class="text-sm">Yaoundé 1, Cameroun</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="border-t border-white/10 pt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                    <p class="text-gray-400 text-sm text-center md:text-left">
+                        &copy; 2025 <span class="gradient-text font-semibold">E-Learning Platform</span>. Tous droits réservés.
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-6 text-sm">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">Confidentialité</a>
+                        <span class="text-gray-600">•</span>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">Conditions</a>
+                        <span class="text-gray-600">•</span>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">FAQ</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button id="backToTop" 
+            class="fixed bottom-8 right-8 w-14 h-14 bg-gradient-to-br from-ocean-500 to-sunset-500 text-white rounded-full shadow-2xl opacity-0 invisible transition-all duration-300 hover:scale-110 z-50 flex items-center justify-center group">
+        <i class="fas fa-arrow-up group-hover:-translate-y-1 transition-transform"></i>
+        <div class="absolute inset-0 bg-gradient-to-br from-ocean-400 to-sunset-400 rounded-full blur-xl opacity-50 group-hover:opacity-100 transition-opacity -z-10"></div>
+    </button>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+    <script>
+        // Auto-dismiss messages after 5 seconds
+        setTimeout(() => {
+            const messages = document.querySelectorAll('[data-message]');
+            messages.forEach(message => {
+                message.style.transform = 'translateX(400px)';
+                message.style.opacity = '0';
+                setTimeout(() => message.remove(), 300);
+            });
+        }, 5000);
+
+        // Back to top button
+        const backToTopButton = document.getElementById('backToTop');
+        
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTopButton.classList.remove('opacity-0', 'invisible');
+                backToTopButton.classList.add('opacity-100', 'visible');
+            } else {
+                backToTopButton.classList.add('opacity-0', 'invisible');
+                backToTopButton.classList.remove('opacity-100', 'visible');
+            }
+        });
+
+        backToTopButton.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Page load animation
+        document.addEventListener('DOMContentLoaded', () => {
+            document.body.style.opacity = '0';
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

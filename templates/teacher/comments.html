@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Commentaires - Enseignant{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Gestion des commentaires</h1>
+        <p class="text-gray-600">Moderez les commentaires sur vos cours</p>
+    </div>
+
+    {% if comments %}
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <div class="divide-y divide-gray-200">
+                {% for comment in comments %}
+                    <div class="p-6 {% if not comment.is_approved %}bg-yellow-50{% endif %}">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-start space-x-4 flex-1">
+                                {% if comment.user.avatar %}
+                                    <img src="{{ comment.user.avatar.url }}" alt="{{ comment.user.get_full_name }}" class="h-12 w-12 rounded-full">
+                                {% else %}
+                                    <div class="h-12 w-12 rounded-full bg-gray-300 flex items-center justify-center">
+                                        {{ comment.user.first_name.0|default:comment.user.username.0|upper }}
+                                    </div>
+                                {% endif %}
+
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-2 mb-1">
+                                        <span class="font-semibold text-gray-900">{{ comment.user.get_full_name }}</span>
+                                        <span class="text-sm text-gray-500">{{ comment.created_at|timesince }} ago</span>
+                                        {% if not comment.is_approved %}
+                                            <span class="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs font-semibold rounded">En attente</span>
+                                        {% endif %}
+                                    </div>
+                                    <p class="text-sm text-gray-600 mb-2">Sur le cours: <a href="{% url 'course_detail' comment.course.slug %}" class="text-blue-600 hover:text-blue-700">{{ comment.course.title }}</a></p>
+                                    <p class="text-gray-900">{{ comment.content }}</p>
+                                </div>
+                            </div>
+
+                            <form method="post" action="{% url 'teacher_toggle_comment' comment.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="px-4 py-2 {% if comment.is_approved %}bg-gray-600{% else %}bg-green-600{% endif %} text-white rounded-lg hover:opacity-80 transition text-sm font-semibold">
+                                    {% if comment.is_approved %}
+                                        <i class="fas fa-eye-slash mr-2"></i>Masquer
+                                    {% else %}
+                                        <i class="fas fa-check mr-2"></i>Approuver
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if comments.paginator.num_pages > 1 %}
+            <div class="mt-8">
+                {% with page_obj=comments query_string='' %}
+                    {% include 'components/pagination.html' %}
+                {% endwith %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="bg-white rounded-lg shadow-md p-12 text-center">
+            <i class="fas fa-comments text-gray-300 text-8xl mb-6"></i>
+            <h3 class="text-2xl font-bold text-gray-900 mb-2">Aucun commentaire</h3>
+            <p class="text-gray-600">Les commentaires sur vos cours apparaitront ici</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

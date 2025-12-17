@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Page introuvable - E-Learning{% endblock %}
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
+    <div class="max-w-md w-full text-center">
+        <div class="mb-8">
+            <h1 class="text-9xl font-bold text-blue-600">404</h1>
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Page introuvable</h2>
+            <p class="text-gray-600 mb-8">Desolee, la page que vous recherchez n'existe pas.</p>
+        </div>
+        <div class="space-y-4">
+            <a href="{% url 'home' %}" class="block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold">
+                <i class="fas fa-home mr-2"></i>Retour a l'accueil
+            </a>
+            <a href="{% url 'courses_list' %}" class="block px-6 py-3 border-2 border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition font-semibold">
+                <i class="fas fa-book mr-2"></i>Voir les cours
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

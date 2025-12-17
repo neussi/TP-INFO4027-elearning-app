@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Notifications - E-Learning{% endblock %}
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-8">Notifications</h1>
+
+    {% if notifications %}
+        <div class="bg-white rounded-lg shadow-md divide-y divide-gray-200">
+            {% for notification in notifications %}
+                <div class="p-6 {% if not notification.is_read %}bg-blue-50{% endif %}">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-2 mb-2">
+                                <h3 class="font-semibold text-gray-900">{{ notification.title }}</h3>
+                                {% if not notification.is_read %}
+                                    <span class="h-2 w-2 bg-blue-600 rounded-full"></span>
+                                {% endif %}
+                            </div>
+                            <p class="text-gray-700 mb-2">{{ notification.message }}</p>
+                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                <span><i class="fas fa-clock mr-1"></i>{{ notification.created_at|timesince }} ago</span>
+                                <span class="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">{{ notification.get_notification_type_display }}</span>
+                            </div>
+                        </div>
+                        {% if notification.link %}
+                            <a href="{{ notification.link }}" class="ml-4 px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg text-sm font-semibold">
+                                Voir <i class="fas fa-arrow-right ml-1"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if notifications.paginator.num_pages > 1 %}
+            <div class="mt-8">
+                {% with page_obj=notifications query_string='' %}
+                    {% include 'components/pagination.html' %}
+                {% endwith %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="bg-white rounded-lg shadow-md p-12 text-center">
+            <i class="fas fa-bell text-gray-300 text-8xl mb-6"></i>
+            <h3 class="text-2xl font-bold text-gray-900 mb-2">Aucune notification</h3>
+            <p class="text-gray-600">Vous n'avez pas de notifications pour le moment</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

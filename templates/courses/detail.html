@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} - E-Learning{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-6xl mx-auto">
+        <nav class="mb-6 text-sm">
+            <ol class="flex items-center space-x-2">
+                <li><a href="{% url 'home' %}" class="text-blue-600 hover:text-blue-700"><i class="fas fa-home"></i></a></li>
+                <li><i class="fas fa-chevron-right text-gray-400 text-xs"></i></li>
+                <li><a href="{% url 'courses_list' %}" class="text-blue-600 hover:text-blue-700">Cours</a></li>
+                <li><i class="fas fa-chevron-right text-gray-400 text-xs"></i></li>
+                <li class="text-gray-700">{{ course.title }}</li>
+            </ol>
+        </nav>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow-md overflow-hidden mb-8">
+                    {% if course.thumbnail %}
+                        <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-96 object-cover">
+                    {% else %}
+                        <div class="w-full h-96 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
+                            <i class="fas fa-book text-white text-8xl opacity-50"></i>
+                        </div>
+                    {% endif %}
+
+                    <div class="p-6">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="px-3 py-1 bg-blue-100 text-blue-800 text-sm font-semibold rounded-full">
+                                {{ course.get_level_display }}
+                            </span>
+                            {% if course.category %}
+                                <span class="px-3 py-1 bg-purple-100 text-purple-800 text-sm font-semibold rounded-full">
+                                    {{ course.category.name }}
+                                </span>
+                            {% endif %}
+                            <span class="px-3 py-1 bg-gray-100 text-gray-800 text-sm font-semibold rounded-full">
+                                {{ course.get_difficulty_display }}
+                            </span>
+                        </div>
+
+                        <h1 class="text-3xl font-bold text-gray-900 mb-4">{{ course.title }}</h1>
+
+                        <div class="flex items-center text-gray-600 mb-6">
+                            <div class="flex items-center mr-6">
+                                {% if course.teacher.avatar %}
+                                    <img src="{{ course.teacher.avatar.url }}" alt="{{ course.teacher.get_full_name }}" class="h-10 w-10 rounded-full mr-3">
+                                {% else %}
+                                    <div class="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center text-sm mr-3">
+                                        {{ course.teacher.first_name.0|default:course.teacher.username.0|upper }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <p class="font-medium text-gray-900">{{ course.teacher.get_full_name }}</p>
+                                    <p class="text-sm text-gray-500">Enseignant</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-6 text-sm text-gray-500 mb-6 pb-6 border-b">
+                            <span><i class="fas fa-eye mr-2"></i>{{ course.views_count }} vues</span>
+                            <span><i class="fas fa-users mr-2"></i>{{ course.enrolled_count }} inscrits</span>
+                            {% if course.duration %}
+                                <span><i class="fas fa-clock mr-2"></i>{{ course.duration }}h</span>
+                            {% endif %}
+                            <span><i class="fas fa-calendar mr-2"></i>{{ course.created_at|date:"d M Y" }}</span>
+                        </div>
+
+                        <div class="prose max-w-none mb-6">
+                            <h2 class="text-xl font-bold text-gray-900 mb-3">Description</h2>
+                            <p class="text-gray-700 whitespace-pre-line">{{ course.description }}</p>
+                        </div>
+
+                        {% if course.video_url %}
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold text-gray-900 mb-3">Video du cours</h2>
+                            <div class="aspect-w-16 aspect-h-9 rounded-lg overflow-hidden bg-black">
+                                {% if 'youtube.com' in course.video_url or 'youtu.be' in course.video_url %}
+                                    {% if 'youtu.be' in course.video_url %}
+                                        <iframe src="https://www.youtube.com/embed/{{ course.video_url|slice:'17:' }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="w-full h-96"></iframe>
+                                    {% else %}
+                                        <iframe src="https://www.youtube.com/embed/{{ course.video_url|slice:'-11:' }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="w-full h-96"></iframe>
+                                    {% endif %}
+                                {% elif 'vimeo.com' in course.video_url %}
+                                    <iframe src="https://player.vimeo.com/video/{{ course.video_url|slice:'-10:' }}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="w-full h-96"></iframe>
+                                {% else %}
+                                    <video controls class="w-full h-96">
+                                        <source src="{{ course.video_url }}" type="video/mp4">
+                                        Votre navigateur ne supporte pas la lecture de videos.
+                                    </video>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if documents %}
+                        <div class="mb-6">
+                            <h2 class="text-xl font-bold text-gray-900 mb-3">Documents du cours</h2>
+                            <div class="space-y-3">
+                                {% for document in documents %}
+                                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-12 w-12 bg-red-100 rounded-lg flex items-center justify-center mr-4">
+                                                <i class="fas fa-file-pdf text-red-600 text-xl"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-semibold text-gray-900">{{ document.title }}</h4>
+                                                <p class="text-sm text-gray-500">
+                                                    {{ document.get_file_extension }} - {{ document.get_file_size_mb }} MB - {{ document.download_count }} telechargements
+                                                </p>
+                                            </div>
+                                        </div>
+                                        {% if is_enrolled or request.user.is_teacher or request.user.is_super_admin %}
+                                            <a href="{% url 'download_document' document.id %}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm font-semibold">
+                                                <i class="fas fa-download mr-2"></i>Telecharger
+                                            </a>
+                                        {% else %}
+                                            <span class="px-4 py-2 bg-gray-300 text-gray-600 rounded-lg text-sm font-semibold cursor-not-allowed">
+                                                <i class="fas fa-lock mr-2"></i>Inscription requise
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Commentaires</h2>
+
+                    {% if request.user.is_authenticated %}
+                        {% if is_enrolled or request.user.is_teacher or request.user.is_super_admin %}
+                            <form method="post" action="{% url 'add_comment' course.id %}" class="mb-8">
+                                {% csrf_token %}
+                                <div class="mb-4">
+                                    {{ comment_form.content }}
+                                </div>
+                                <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold">
+                                    <i class="fas fa-paper-plane mr-2"></i>Publier le commentaire
+                                </button>
+                            </form>
+                        {% else %}
+                            <div class="mb-8 p-4 bg-yellow-50 border-l-4 border-yellow-500 rounded">
+                                <p class="text-sm text-yellow-800">
+                                    Vous devez etre inscrit a ce cours pour commenter.
+                                </p>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="mb-8 p-4 bg-blue-50 border-l-4 border-blue-500 rounded">
+                            <p class="text-sm text-blue-800">
+                                <a href="{% url 'login' %}?next={{ request.path }}" class="font-semibold underline">Connectez-vous</a> pour laisser un commentaire.
+                            </p>
+                        </div>
+                    {% endif %}
+
+                    <div class="space-y-6">
+                        {% for comment in comments %}
+                            <div class="border-l-4 border-gray-200 pl-4">
+                                <div class="flex items-start space-x-3">
+                                    {% if comment.user.avatar %}
+                                        <img src="{{ comment.user.avatar.url }}" alt="{{ comment.user.get_full_name }}" class="h-10 w-10 rounded-full">
+                                    {% else %}
+                                        <div class="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center text-sm">
+                                            {{ comment.user.first_name.0|default:comment.user.username.0|upper }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-1">
+                                            <span class="font-semibold text-gray-900">{{ comment.user.get_full_name }}</span>
+                                            <span class="text-xs text-gray-500">{{ comment.created_at|timesince }} ago</span>
+                                        </div>
+                                        <p class="text-gray-700">{{ comment.content }}</p>
+                                    </div>
+                                </div>
+
+                                {% if comment.replies.all %}
+                                    <div class="ml-12 mt-4 space-y-4">
+                                        {% for reply in comment.replies.all %}
+                                            <div class="flex items-start space-x-3">
+                                                {% if reply.user.avatar %}
+                                                    <img src="{{ reply.user.avatar.url }}" alt="{{ reply.user.get_full_name }}" class="h-8 w-8 rounded-full">
+                                                {% else %}
+                                                    <div class="h-8 w-8 rounded-full bg-gray-300 flex items-center justify-center text-xs">
+                                                        {{ reply.user.first_name.0|default:reply.user.username.0|upper }}
+                                                    </div>
+                                                {% endif %}
+                                                <div class="flex-1">
+                                                    <div class="flex items-center space-x-2 mb-1">
+                                                        <span class="font-semibold text-gray-900 text-sm">{{ reply.user.get_full_name }}</span>
+                                                        <span class="text-xs text-gray-500">{{ reply.created_at|timesince }} ago</span>
+                                                    </div>
+                                                    <p class="text-gray-700 text-sm">{{ reply.content }}</p>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% empty %}
+                            <p class="text-gray-500 text-center py-8">Aucun commentaire pour le moment. Soyez le premier a commenter!</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-lg shadow-md p-6 sticky top-20">
+                    {% if request.user.is_authenticated and request.user.is_student %}
+                        {% if is_enrolled %}
+                            <div class="mb-6 p-4 bg-green-50 border-l-4 border-green-500 rounded">
+                                <p class="text-sm text-green-800 font-semibold">
+                                    <i class="fas fa-check-circle mr-2"></i>Vous etes inscrit a ce cours
+                                </p>
+                                {% if enrollment.progress %}
+                                    <div class="mt-3">
+                                        <div class="flex justify-between text-xs text-gray-600 mb-1">
+                                            <span>Progression</span>
+                                            <span>{{ enrollment.progress }}%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-green-500 h-2 rounded-full" style="width: {{ enrollment.progress }}%"></div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <form method="post" action="{% url 'enroll_course' course.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="w-full px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-bold text-lg mb-4">
+                                    <i class="fas fa-plus-circle mr-2"></i>S'inscrire au cours
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% elif not request.user.is_authenticated %}
+                        <a href="{% url 'login' %}?next={{ request.path }}" class="block w-full px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-bold text-lg text-center mb-4">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Connexion pour s'inscrire
+                        </a>
+                    {% endif %}
+
+                    <div class="space-y-4 mb-6">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">Niveau</span>
+                            <span class="font-semibold text-gray-900">{{ course.get_level_display }}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">Difficulte</span>
+                            <span class="font-semibold text-gray-900">{{ course.get_difficulty_display }}</span>
+                        </div>
+                        {% if course.duration %}
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">Duree</span>
+                            <span class="font-semibold text-gray-900">{{ course.duration }} heures</span>
+                        </div>
+                        {% endif %}
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">Inscrits</span>
+                            <span class="font-semibold text-gray-900">{{ course.enrolled_count }}</span>
+                        </div>
+                    </div>
+
+                    {% if similar_courses %}
+                    <div class="pt-6 border-t border-gray-200">
+                        <h3 class="font-bold text-gray-900 mb-4">Cours similaires</h3>
+                        <div class="space-y-4">
+                            {% for similar in similar_courses %}
+                                <a href="{% url 'course_detail' similar.slug %}" class="block group">
+                                    <div class="flex space-x-3">
+                                        {% if similar.thumbnail %}
+                                            <img src="{{ similar.thumbnail.url }}" alt="{{ similar.title }}" class="w-20 h-20 object-cover rounded">
+                                        {% else %}
+                                            <div class="w-20 h-20 bg-gray-200 rounded flex items-center justify-center">
+                                                <i class="fas fa-book text-gray-400"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div class="flex-1">
+                                            <h4 class="font-semibold text-sm text-gray-900 group-hover:text-blue-600 transition line-clamp-2">
+                                                {{ similar.title }}
+                                            </h4>
+                                            <p class="text-xs text-gray-500 mt-1">{{ similar.get_level_display }}</p>
+                                        </div>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

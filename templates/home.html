@@ -1,0 +1,342 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Accueil - E-Learning Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-ocean-900 to-slate-900 pt-16">
+    <!-- Animated Background -->
+    <div class="absolute inset-0">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(6,182,212,0.1),transparent_50%)]"></div>
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-ocean-500/20 rounded-full blur-3xl animate-float"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-sunset-500/20 rounded-full blur-3xl animate-float" style="animation-delay: 3s;"></div>
+    </div>
+
+    <!-- Grid Pattern Overlay -->
+    <div class="absolute inset-0 opacity-10" style="background-image: url('data:image/svg+xml,%3Csvg width=%2760%27 height=%2760%27 viewBox=%270 0 60 60%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cg fill=%27none%27 fill-rule=%27evenodd%27%3E%3Cg fill=%27%23ffffff%27 fill-opacity=%270.4%27%3E%3Cpath d=%27M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10">
+        <div class="max-w-5xl mx-auto text-center">
+            <!-- Badge -->
+            <div class="inline-flex items-center gap-2 px-4 py-2 glass-dark rounded-full mb-8 animate-slide-down">
+                <span class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                </span>
+                <span class="text-white font-medium text-sm font-mono">100% Gratuit • Certifié</span>
+            </div>
+
+            <!-- Main Heading -->
+            <h1 class="text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-black mb-8 animate-fade-in">
+                <span class="block text-white mb-4">Apprenez.</span>
+                <span class="block gradient-text">Progressez.</span>
+                <span class="block text-white">Réussissez.</span>
+            </h1>
+
+            <!-- Subtitle -->
+            <p class="text-xl sm:text-2xl text-gray-300 mb-12 max-w-3xl mx-auto leading-relaxed animate-slide-up font-light">
+                La plateforme d'excellence pour transformer vos ambitions académiques en réalité
+            </p>
+
+            <!-- CTA Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center mb-16 animate-scale-in">
+                {% if not request.user.is_authenticated %}
+                    <a href="{% url 'register' %}" class="group relative px-8 py-5 bg-gradient-to-r from-ocean-500 to-sunset-500 text-white rounded-2xl font-bold text-lg overflow-hidden hover:scale-105 transition-transform">
+                        <div class="absolute inset-0 bg-gradient-to-r from-ocean-600 to-sunset-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <span class="relative flex items-center justify-center gap-2">
+                            <i class="fas fa-rocket"></i>
+                            Commencer gratuitement
+                        </span>
+                    </a>
+                    <a href="{% url 'courses_list' %}" class="group px-8 py-5 glass border-2 border-white/20 text-white rounded-2xl font-bold text-lg hover:border-ocean-400 transition-all hover:scale-105">
+                        <span class="flex items-center justify-center gap-2">
+                            <i class="fas fa-compass"></i>
+                            Explorer les cours
+                        </span>
+                    </a>
+                {% else %}
+                    <a href="{% url 'courses_list' %}" class="group relative px-8 py-5 bg-gradient-to-r from-ocean-500 to-sunset-500 text-white rounded-2xl font-bold text-lg overflow-hidden hover:scale-105 transition-transform">
+                        <div class="absolute inset-0 bg-gradient-to-r from-ocean-600 to-sunset-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <span class="relative flex items-center justify-center gap-2">
+                            <i class="fas fa-book-open"></i>
+                            Parcourir les cours
+                        </span>
+                    </a>
+                    <a href="{% if request.user.is_student %}{% url 'dashboard' %}{% elif request.user.is_teacher %}{% url 'teacher_dashboard' %}{% else %}{% url 'admin_dashboard' %}{% endif %}" class="group px-8 py-5 glass border-2 border-white/20 text-white rounded-2xl font-bold text-lg hover:border-ocean-400 transition-all hover:scale-105">
+                        <span class="flex items-center justify-center gap-2">
+                            <i class="fas fa-chart-line"></i>
+                            Mon Dashboard
+                        </span>
+                    </a>
+                {% endif %}
+            </div>
+
+            <!-- Trust Indicators -->
+            <div class="flex flex-wrap justify-center gap-8 text-gray-400 text-sm font-mono">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-shield-check text-emerald-400"></i>
+                    <span>Plateforme sécurisée</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-users text-ocean-400"></i>
+                    <span>{{ total_students }}+ Étudiants</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-star text-sunset-400"></i>
+                    <span>Excellence académique</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+        <div class="w-6 h-10 border-2 border-white/30 rounded-full flex items-start justify-center p-2">
+            <div class="w-1.5 h-3 bg-white/50 rounded-full"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-20 bg-white relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-b from-ocean-50/50 to-transparent"></div>
+    
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            <!-- Stat 1 -->
+            <div class="group relative">
+                <div class="absolute inset-0 bg-gradient-to-br from-ocean-400 to-ocean-600 rounded-3xl blur-xl opacity-20 group-hover:opacity-40 transition-opacity"></div>
+                <div class="relative glass rounded-3xl p-8 hover-lift">
+                    <div class="w-16 h-16 bg-gradient-to-br from-ocean-500 to-ocean-600 rounded-2xl flex items-center justify-center mb-6 group-hover:rotate-6 transition-transform">
+                        <i class="fas fa-graduation-cap text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-5xl font-black text-gray-900 mb-2">{{ total_courses }}</h3>
+                    <p class="text-gray-600 font-medium">Cours disponibles</p>
+                    <div class="mt-4 flex items-center text-emerald-600 text-sm font-semibold">
+                        <i class="fas fa-arrow-up mr-2"></i>
+                        <span>En constante évolution</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stat 2 -->
+            <div class="group relative">
+                <div class="absolute inset-0 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-3xl blur-xl opacity-20 group-hover:opacity-40 transition-opacity"></div>
+                <div class="relative glass rounded-3xl p-8 hover-lift">
+                    <div class="w-16 h-16 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl flex items-center justify-center mb-6 group-hover:rotate-6 transition-transform">
+                        <i class="fas fa-users text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-5xl font-black text-gray-900 mb-2">{{ total_students }}</h3>
+                    <p class="text-gray-600 font-medium">Étudiants inscrits</p>
+                    <div class="mt-4 flex items-center text-emerald-600 text-sm font-semibold">
+                        <i class="fas fa-heart mr-2"></i>
+                        <span>Communauté active</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stat 3 -->
+            <div class="group relative">
+                <div class="absolute inset-0 bg-gradient-to-br from-sunset-400 to-sunset-600 rounded-3xl blur-xl opacity-20 group-hover:opacity-40 transition-opacity"></div>
+                <div class="relative glass rounded-3xl p-8 hover-lift">
+                    <div class="w-16 h-16 bg-gradient-to-br from-sunset-500 to-sunset-600 rounded-2xl flex items-center justify-center mb-6 group-hover:rotate-6 transition-transform">
+                        <i class="fas fa-chalkboard-teacher text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-5xl font-black text-gray-900 mb-2">{{ total_teachers }}</h3>
+                    <p class="text-gray-600 font-medium">Enseignants experts</p>
+                    <div class="mt-4 flex items-center text-sunset-600 text-sm font-semibold">
+                        <i class="fas fa-award mr-2"></i>
+                        <span>Qualité garantie</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+{% if categories %}
+<section class="py-20 bg-gradient-to-b from-white to-gray-50">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Section Header -->
+        <div class="text-center mb-16">
+            <span class="inline-block px-4 py-2 bg-ocean-100 text-ocean-600 rounded-full text-sm font-bold font-mono mb-4">
+                CATÉGORIES
+            </span>
+            <h2 class="text-4xl sm:text-5xl font-black text-gray-900 mb-4">
+                Explorez par domaine
+            </h2>
+            <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                Trouvez le cours parfait adapté à votre niveau et vos objectifs
+            </p>
+        </div>
+
+        <!-- Categories Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 max-w-6xl mx-auto">
+            {% for category in categories %}
+                <a href="{% url 'courses_list' %}?category={{ category.id }}" 
+                   class="group relative glass rounded-2xl p-6 hover-lift border-2 border-transparent hover:border-ocean-400 transition-all">
+                    <div class="absolute inset-0 bg-gradient-to-br from-ocean-50 to-sunset-50 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    
+                    <div class="relative text-center">
+                        <div class="w-16 h-16 mx-auto mb-4 rounded-xl bg-gradient-to-br from-ocean-100 to-sunset-100 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i class="fas fa-{{ category.icon|default:'folder' }} text-2xl" style="color: {{ category.color|default:'#06b6d4' }}"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-900 mb-2">{{ category.name }}</h3>
+                        <p class="text-sm text-gray-600 font-mono">{{ category.course_count }} cours</p>
+                    </div>
+
+                    <!-- Hover Arrow -->
+                    <div class="absolute top-4 right-4 w-8 h-8 bg-ocean-500 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <i class="fas fa-arrow-right text-white text-sm"></i>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Popular Courses -->
+{% if popular_courses %}
+<section class="py-20 bg-gray-50">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between mb-12">
+            <div>
+                <span class="inline-block px-4 py-2 bg-sunset-100 text-sunset-600 rounded-full text-sm font-bold font-mono mb-4">
+                    TENDANCES
+                </span>
+                <h2 class="text-4xl sm:text-5xl font-black text-gray-900">
+                    Cours populaires
+                </h2>
+            </div>
+            <a href="{% url 'courses_list' %}" 
+               class="hidden sm:inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-ocean-500 to-sunset-500 text-white rounded-xl font-bold hover:scale-105 transition-transform">
+                Tout voir
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            {% for course in popular_courses %}
+                {% include 'components/course_card.html' %}
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-8 sm:hidden">
+            <a href="{% url 'courses_list' %}" 
+               class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-ocean-500 to-sunset-500 text-white rounded-xl font-bold hover:scale-105 transition-transform">
+                Tout voir
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Recent Courses -->
+{% if recent_courses %}
+<section class="py-20 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between mb-12">
+            <div>
+                <span class="inline-block px-4 py-2 bg-emerald-100 text-emerald-600 rounded-full text-sm font-bold font-mono mb-4">
+                    NOUVEAUTÉS
+                </span>
+                <h2 class="text-4xl sm:text-5xl font-black text-gray-900">
+                    Cours récents
+                </h2>
+            </div>
+            <a href="{% url 'courses_list' %}" 
+               class="hidden sm:inline-flex items-center gap-2 px-6 py-3 bg-gray-900 text-white rounded-xl font-bold hover:bg-gray-800 transition-colors">
+                Découvrir
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            {% for course in recent_courses %}
+                {% include 'components/course_card.html' %}
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-8 sm:hidden">
+            <a href="{% url 'courses_list' %}" 
+               class="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 text-white rounded-xl font-bold hover:bg-gray-800 transition-colors">
+                Découvrir
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA Section -->
+<section class="relative py-32 overflow-hidden">
+    <!-- Background -->
+    <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-ocean-900 to-slate-900">
+        <div class="absolute inset-0 opacity-20" style="background-image: url('data:image/svg+xml,%3Csvg width=%2760%27 height=%2760%27 viewBox=%270 0 60 60%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cg fill=%27none%27 fill-rule=%27evenodd%27%3E%3Cg fill=%27%23ffffff%27 fill-opacity=%270.4%27%3E%3Cpath d=%27M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-ocean-500/30 rounded-full blur-3xl animate-float"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-sunset-500/30 rounded-full blur-3xl animate-float" style="animation-delay: 3s;"></div>
+    </div>
+
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="max-w-4xl mx-auto text-center">
+            <!-- Icon -->
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-ocean-400 to-sunset-400 rounded-2xl mb-8 animate-float">
+                <i class="fas fa-rocket text-white text-3xl"></i>
+            </div>
+
+            <!-- Title -->
+            <h2 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white mb-6 leading-tight">
+                Prêt à transformer
+                <span class="block gradient-text mt-2">votre avenir ?</span>
+            </h2>
+
+            <!-- Description -->
+            <p class="text-xl text-gray-300 mb-12 max-w-2xl mx-auto leading-relaxed">
+                Rejoignez des milliers d'étudiants qui ont choisi l'excellence. Commencez votre parcours d'apprentissage dès aujourd'hui.
+            </p>
+
+            <!-- Features -->
+            <div class="flex flex-wrap justify-center gap-6 mb-12 text-white">
+                <div class="flex items-center gap-2 glass-dark px-4 py-3 rounded-xl">
+                    <i class="fas fa-infinity text-ocean-400"></i>
+                    <span class="font-semibold font-mono text-sm">Accès illimité</span>
+                </div>
+                <div class="flex items-center gap-2 glass-dark px-4 py-3 rounded-xl">
+                    <i class="fas fa-certificate text-sunset-400"></i>
+                    <span class="font-semibold font-mono text-sm">Certificats officiels</span>
+                </div>
+                <div class="flex items-center gap-2 glass-dark px-4 py-3 rounded-xl">
+                    <i class="fas fa-headset text-emerald-400"></i>
+                    <span class="font-semibold font-mono text-sm">Support 24/7</span>
+                </div>
+            </div>
+
+            <!-- CTA Button -->
+            {% if not request.user.is_authenticated %}
+                <a href="{% url 'register' %}" 
+                   class="group inline-flex items-center gap-3 px-10 py-5 bg-gradient-to-r from-ocean-500 to-sunset-500 text-white rounded-2xl font-bold text-xl hover:scale-105 transition-transform">
+                    <i class="fas fa-rocket group-hover:rotate-12 transition-transform"></i>
+                    Commencer maintenant
+                    <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                </a>
+            {% else %}
+                <a href="{% url 'courses_list' %}" 
+                   class="group inline-flex items-center gap-3 px-10 py-5 bg-gradient-to-r from-ocean-500 to-sunset-500 text-white rounded-2xl font-bold text-xl hover:scale-105 transition-transform">
+                    <i class="fas fa-compass group-hover:rotate-12 transition-transform"></i>
+                    Explorer les cours
+                    <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                </a>
+            {% endif %}
+
+            <!-- Small Print -->
+            <p class="mt-8 text-gray-400 text-sm font-mono">
+                100% gratuit • Sans engagement • Sans carte bancaire
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

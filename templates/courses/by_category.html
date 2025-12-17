@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Cours - {{ category.name }}{% endblock %}
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+        <h1 class="text-4xl font-bold text-gray-900 mb-2">{{ category.name }}</h1>
+        <p class="text-gray-600">{{ category.description }}</p>
+    </div>
+
+    {% if courses %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for course in courses %}
+                {% include 'components/course_card.html' %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="bg-white rounded-lg shadow-md p-12 text-center">
+            <i class="fas fa-book text-gray-300 text-8xl mb-6"></i>
+            <h3 class="text-2xl font-bold text-gray-900 mb-2">Aucun cours dans cette categorie</h3>
+            <p class="text-gray-600 mb-8">Revenez plus tard pour decouvrir de nouveaux cours</p>
+            <a href="{% url 'courses_list' %}" class="inline-block px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-bold">
+                Voir tous les cours
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

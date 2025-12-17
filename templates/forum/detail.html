@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% block title %}{{ topic.title }} - Forum{% endblock %}
+
+{% block content %}
+<div class="min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-5xl mx-auto">
+        <!-- Breadcrumb -->
+        <nav class="flex items-center gap-2 text-sm mb-8 animate-fade-in">
+            <a href="{% url 'home' %}" class="text-gray-500 hover:text-ocean-600 transition-colors">Accueil</a>
+            <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
+            <a href="{% url 'forum_list' %}" class="text-gray-500 hover:text-ocean-600 transition-colors">Forum</a>
+            <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
+            <span class="text-gray-900 font-semibold">{{ topic.title }}</span>
+        </nav>
+
+        <!-- Topic Header -->
+        <div class="glass rounded-2xl overflow-hidden border border-gray-200 mb-8 animate-slide-up">
+            <div class="bg-gradient-to-r from-ocean-50 to-sunset-50 px-6 py-5 border-b border-gray-200">
+                <div class="flex items-center gap-3 mb-4">
+                    {% if topic.is_pinned %}
+                        <span class="px-3 py-1 bg-amber-500 text-white text-xs font-bold rounded-lg flex items-center gap-1">
+                            <i class="fas fa-thumbtack"></i>
+                            Épinglé
+                        </span>
+                    {% endif %}
+                    {% if topic.is_locked %}
+                        <span class="px-3 py-1 bg-rose-500 text-white text-xs font-bold rounded-lg flex items-center gap-1">
+                            <i class="fas fa-lock"></i>
+                            Verrouillé
+                        </span>
+                    {% endif %}
+                </div>
+
+                <h1 class="text-3xl font-black text-gray-900 mb-4">{{ topic.title }}</h1>
+
+                <div class="flex items-center gap-6">
+                    <!-- Author Info -->
+                    <div class="flex items-center gap-3">
+                        {% if topic.author.avatar %}
+                            <img src="{{ topic.author.avatar.url }}" alt="{{ topic.author.get_full_name }}" class="w-10 h-10 rounded-xl object-cover">
+                        {% else %}
+                            <div class="w-10 h-10 bg-gradient-to-br from-ocean-400 to-sunset-400 rounded-xl flex items-center justify-center">
+                                <span class="text-white font-bold">{{ topic.author.first_name.0 }}{{ topic.author.last_name.0 }}</span>
+                            </div>
+                        {% endif %}
+                        <div>
+                            <p class="font-bold text-gray-900 text-sm">{{ topic.author.get_full_name }}</p>
+                            <p class="text-xs text-gray-500 font-mono">{{ topic.author.get_level_display }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="flex items-center gap-4 text-sm text-gray-600 font-mono">
+                        <span class="flex items-center gap-1">
+                            <i class="far fa-clock text-ocean-500"></i>
+                            {{ topic.created_at|timesince }}
+                        </span>
+                        <span class="flex items-center gap-1">
+                            <i class="far fa-eye text-sunset-500"></i>
+                            {{ topic.views_count }} vues
+                        </span>
+                        <span class="flex items-center gap-1">
+                            <i class="far fa-comments text-emerald-500"></i>
+                            {{ posts.count }} réponses
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic Content -->
+            <div class="p-8">
+                <div class="prose max-w-none">
+                    <p class="text-gray-700 leading-relaxed">{{ topic.content|linebreaks }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Responses -->
+        {% if posts %}
+            <div class="space-y-4 mb-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-2xl flex items-center justify-center">
+                        <i class="fas fa-comments text-white text-xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-black text-gray-900">
+                        {{ posts.count }} Réponse{{ posts.count|pluralize }}
+                    </h2>
+                </div>
+
+                {% for post in posts %}
+                    <div class="glass rounded-2xl p-6 border border-gray-200 hover-lift animate-scale-in">
+                        <div class="flex items-start gap-4">
+                            <!-- Author Avatar -->
+                            <div class="flex-shrink-0">
+                                {% if post.author.avatar %}
+                                    <img src="{{ post.author.avatar.url }}" alt="{{ post.author.get_full_name }}" class="w-14 h-14 rounded-xl object-cover">
+                                {% else %}
+                                    <div class="w-14 h-14 bg-gradient-to-br from-ocean-400 to-sunset-400 rounded-xl flex items-center justify-center">
+                                        <span class="text-white font-bold text-lg">{{ post.author.first_name.0 }}{{ post.author.last_name.0 }}</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Post Content -->
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div>
+                                        <h3 class="font-bold text-gray-900">{{ post.author.get_full_name }}</h3>
+                                        <p class="text-xs text-gray-500 font-mono">{{ post.created_at|timesince }} • {{ post.author.get_level_display }}</p>
+                                    </div>
+                                </div>
+
+                                <div class="prose max-w-none">
+                                    <p class="text-gray-700 leading-relaxed">{{ post.content|linebreaks }}</p>
+                                </div>
+
+                                <!-- Post Actions -->
+                                <div class="flex items-center gap-4 mt-4 pt-4 border-t border-gray-200">
+                                    {% if request.user.is_authenticated %}
+                                        <button class="text-sm text-ocean-600 hover:text-ocean-700 font-semibold transition-colors">
+                                            <i class="far fa-thumbs-up mr-1"></i>
+                                            Utile
+                                        </button>
+                                        {% if request.user == post.author or request.user.is_admin %}
+                                            <button class="text-sm text-rose-600 hover:text-rose-700 font-semibold transition-colors">
+                                                <i class="fas fa-trash mr-1"></i>
+                                                Supprimer
+                                            </button>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Reply Form -->
+        {% if request.user.is_authenticated %}
+            {% if not topic.is_locked %}
+                <div class="glass rounded-2xl overflow-hidden border border-gray-200 animate-scale-in">
+                    <div class="bg-gradient-to-r from-emerald-50 to-ocean-50 px-6 py-5 border-b border-gray-200">
+                        <h3 class="text-xl font-black text-gray-900 flex items-center gap-3">
+                            <i class="fas fa-reply text-emerald-600"></i>
+                            Répondre au sujet
+                        </h3>
+                    </div>
+
+                    <div class="p-6">
+                        <form method="post" class="space-y-6">
+                            {% csrf_token %}
+                            <div>
+                                <label class="block text-sm font-bold text-gray-900 mb-2">Votre réponse</label>
+                                {{ form.content }}
+                                {% if form.content.errors %}
+                                    <p class="mt-2 text-sm text-rose-600">{{ form.content.errors.0 }}</p>
+                                {% endif %}
+                            </div>
+
+                            <div class="flex items-center gap-4">
+                                <button type="submit" class="group px-6 py-3 bg-gradient-to-r from-ocean-500 to-sunset-500 text-white rounded-xl font-bold hover:scale-105 transition-transform">
+                                    <span class="flex items-center gap-2">
+                                        <i class="fas fa-paper-plane"></i>
+                                        Publier la réponse
+                                    </span>
+                                </button>
+                                <a href="{% url 'forum_list' %}" class="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl font-bold hover:bg-gray-300 transition-colors">
+                                    Annuler
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <div class="bg-amber-50 border-l-4 border-amber-500 p-6 rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-amber-500 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-lock text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-amber-900 mb-1">Sujet verrouillé</h4>
+                            <p class="text-sm text-amber-700">Ce sujet est verrouillé. Vous ne pouvez plus y répondre.</p>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="glass-dark rounded-2xl p-8 text-center border border-white/10">
+                <div class="w-16 h-16 bg-gradient-to-br from-ocean-400 to-sunset-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-sign-in-alt text-white text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">Connectez-vous pour répondre</h3>
+                <p class="text-gray-300 mb-6">Vous devez être connecté pour participer aux discussions</p>
+                <a href="{% url 'login' %}?next={{ request.path }}" class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-ocean-500 to-sunset-500 text-white rounded-xl font-bold hover:scale-105 transition-transform">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Se connecter
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

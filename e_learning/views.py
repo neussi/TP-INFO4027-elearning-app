@@ -163,28 +163,32 @@ def user_logout(request):
 def dashboard(request):
     """Dashboard étudiant"""
     user = request.user
-    
-    # Cours inscrits
-    enrollments = Enrollment.objects.filter(student=user).select_related('course')[:5]
-    
+
+    # Récupérer tous les enrollments pour les IDs
+    all_enrollments = Enrollment.objects.filter(student=user)
+    enrolled_course_ids = all_enrollments.values_list('course_id', flat=True)
+
+    # Cours inscrits (limité à 5 pour l'affichage)
+    enrollments = all_enrollments.select_related('course')[:5]
+
     # Cours recommandés selon le niveau
     recommended_courses = Course.objects.filter(
         status='PUBLISHED',
         level=user.level
     ).exclude(
-        id__in=enrollments.values_list('course_id', flat=True)
+        id__in=enrolled_course_ids
     )[:6]
-    
+
     # Notifications non lues
     notifications = Notification.objects.filter(
         recipient=user,
         is_read=False
     ).order_by('-created_at')[:5]
-    
+
     # Statistiques
-    total_enrollments = enrollments.count()
-    completed_courses = enrollments.filter(completed=True).count()
-    
+    total_enrollments = all_enrollments.count()
+    completed_courses = all_enrollments.filter(completed=True).count()
+
     context = {
         'enrollments': enrollments,
         'recommended_courses': recommended_courses,

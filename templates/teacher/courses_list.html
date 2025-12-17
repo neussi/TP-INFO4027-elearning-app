@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes cours - Enseignant{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Mes cours</h1>
+            <p class="text-gray-600">Gerez et organisez vos cours</p>
+        </div>
+        <a href="{% url 'teacher_course_create' %}" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold">
+            <i class="fas fa-plus mr-2"></i>Nouveau cours
+        </a>
+    </div>
+
+    {% if courses %}
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cours</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Etudiants</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Commentaires</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vues</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for course in courses %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center">
+                                    {% if course.thumbnail %}
+                                        <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="h-12 w-12 rounded object-cover mr-3">
+                                    {% else %}
+                                        <div class="h-12 w-12 bg-gray-200 rounded flex items-center justify-center mr-3">
+                                            <i class="fas fa-book text-gray-400"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">{{ course.title }}</div>
+                                        <div class="text-sm text-gray-500">{{ course.get_level_display }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 py-1 text-xs font-semibold rounded {% if course.status == 'PUBLISHED' %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+                                    {{ course.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ course.enrollments_count }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ course.comments_count }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ course.views_count }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <a href="{% url 'course_detail' course.slug %}" class="text-blue-600 hover:text-blue-900 mr-3">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'teacher_course_edit' course.id %}" class="text-green-600 hover:text-green-900 mr-3">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form method="post" action="{% url 'teacher_course_delete' course.id %}" class="inline" onsubmit="return confirm('Etes-vous sur de vouloir supprimer ce cours?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-red-600 hover:text-red-900">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if courses.paginator.num_pages > 1 %}
+            <div class="mt-8">
+                {% with page_obj=courses query_string='' %}
+                    {% include 'components/pagination.html' %}
+                {% endwith %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="bg-white rounded-lg shadow-md p-12 text-center">
+            <i class="fas fa-chalkboard-teacher text-gray-300 text-8xl mb-6"></i>
+            <h3 class="text-2xl font-bold text-gray-900 mb-2">Aucun cours cree</h3>
+            <p class="text-gray-600 mb-8">Commencez a partager vos connaissances en creant votre premier cours</p>
+            <a href="{% url 'teacher_course_create' %}" class="inline-block px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-bold text-lg">
+                <i class="fas fa-plus mr-2"></i>Creer mon premier cours
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

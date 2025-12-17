@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Statistiques - Admin{% endblock %}
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-8">Statistiques</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Cours par niveau</h2>
+            {% if stats_by_level %}
+                <div class="space-y-3">
+                    {% for stat in stats_by_level %}
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                            <span class="font-medium">{{ stat.level }}</span>
+                            <div class="text-right">
+                                <span class="font-bold text-blue-600">{{ stat.count }}</span>
+                                <span class="text-sm text-gray-500">cours</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Top 10 cours</h2>
+            {% if top_courses %}
+                <div class="space-y-2">
+                    {% for course in top_courses %}
+                        <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded">
+                            <span class="text-sm">{{ course.title|truncatewords:6 }}</span>
+                            <span class="text-sm font-semibold text-blue-600">{{ course.views_count }} vues</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

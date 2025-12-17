@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Statistiques - Enseignant{% endblock %}
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-8">Mes statistiques</h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm mb-1">Total cours</p>
+                    <h3 class="text-3xl font-bold text-gray-900">{{ total_courses }}</h3>
+                </div>
+                <div class="bg-blue-100 rounded-full p-3">
+                    <i class="fas fa-book text-blue-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm mb-1">Total etudiants</p>
+                    <h3 class="text-3xl font-bold text-gray-900">{{ total_students }}</h3>
+                </div>
+                <div class="bg-green-100 rounded-full p-3">
+                    <i class="fas fa-users text-green-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm mb-1">Total vues</p>
+                    <h3 class="text-3xl font-bold text-gray-900">{{ total_views }}</h3>
+                </div>
+                <div class="bg-purple-100 rounded-full p-3">
+                    <i class="fas fa-eye text-purple-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">Cours les plus populaires</h2>
+        <div class="space-y-3">
+            {% for course in popular_courses %}
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                    <span class="font-medium">{{ course.title }}</span>
+                    <div class="flex items-center space-x-4 text-sm text-gray-600">
+                        <span><i class="fas fa-users mr-1"></i>{{ course.enrolled_count }}</span>
+                        <span><i class="fas fa-eye mr-1"></i>{{ course.views_count }}</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

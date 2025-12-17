@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Progression - {{ enrollment.course.title }}{% endblock %}
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold text-gray-900 mb-8">Progression du cours</h1>
+
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">{{ enrollment.course.title }}</h2>
+            
+            <div class="mb-6">
+                <div class="flex justify-between text-sm text-gray-600 mb-2">
+                    <span>Progression globale</span>
+                    <span>{{ enrollment.progress }}%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-4">
+                    <div class="bg-blue-600 h-4 rounded-full transition-all" style="width: {{ enrollment.progress }}%"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="p-4 bg-blue-50 rounded-lg">
+                    <p class="text-sm text-gray-600 mb-1">Date d'inscription</p>
+                    <p class="text-lg font-semibold">{{ enrollment.enrolled_at|date:"d M Y" }}</p>
+                </div>
+                
+                <div class="p-4 bg-green-50 rounded-lg">
+                    <p class="text-sm text-gray-600 mb-1">Statut</p>
+                    <p class="text-lg font-semibold">
+                        {% if enrollment.completed %}
+                            <span class="text-green-600">Complete</span>
+                        {% else %}
+                            <span class="text-blue-600">En cours</span>
+                        {% endif %}
+                    </p>
+                </div>
+                
+                <div class="p-4 bg-purple-50 rounded-lg">
+                    <p class="text-sm text-gray-600 mb-1">Duree</p>
+                    <p class="text-lg font-semibold">{{ enrollment.course.duration|default:"N/A" }} heures</p>
+                </div>
+            </div>
+
+            <form method="post" action="{% url 'update_progress' enrollment.id %}" class="mb-6">
+                {% csrf_token %}
+                <label class="block text-sm font-medium text-gray-700 mb-2">Mettre a jour ma progression</label>
+                <div class="flex items-center space-x-4">
+                    <input type="range" name="progress" min="0" max="100" value="{{ enrollment.progress }}" class="flex-1" id="progressRange">
+                    <span id="progressValue" class="text-lg font-semibold">{{ enrollment.progress }}%</span>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                        Enregistrer
+                    </button>
+                </div>
+            </form>
+
+            {% if enrollment.completed %}
+                <div class="p-4 bg-green-50 border-l-4 border-green-500 rounded">
+                    <p class="text-green-800 font-semibold">
+                        <i class="fas fa-trophy mr-2"></i>
+                        Felicitations ! Vous avez termine ce cours le {{ enrollment.completed_at|date:"d M Y" }}
+                    </p>
+                </div>
+            {% endif %}
+
+            <div class="mt-6">
+                <a href="{% url 'course_detail' enrollment.course.slug %}" class="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold">
+                    <i class="fas fa-arrow-left mr-2"></i>Retour au cours
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const progressRange = document.getElementById('progressRange');
+    const progressValue = document.getElementById('progressValue');
+    
+    progressRange.addEventListener('input', function() {
+        progressValue.textContent = this.value + '%';
+    });
+</script>
+{% endblock %}

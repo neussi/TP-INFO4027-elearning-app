@@ -1,0 +1,157 @@
+{% load static %}
+<nav class="bg-white shadow-lg fixed top-0 left-0 right-0 z-50" x-data="{ mobileMenuOpen: false, notificationsOpen: false, profileOpen: false }">
+    <div class="container mx-auto px-4">
+        <div class="flex justify-between items-center h-16">
+            <div class="flex items-center space-x-8">
+                <a href="{% url 'home' %}" class="flex items-center space-x-3">
+                    <img src="{% static 'image/logo.png' %}" alt="Logo" class="h-10 w-10 object-contain">
+                    <span class="text-2xl font-bold text-blue-600">E-Learning</span>
+                </a>
+
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="{% url 'home' %}" class="text-gray-700 hover:text-blue-600 transition {% if request.path == '/' %}text-blue-600 font-semibold{% endif %}">
+                        <i class="fas fa-home mr-1"></i> Accueil
+                    </a>
+                    <a href="{% url 'courses_list' %}" class="text-gray-700 hover:text-blue-600 transition {% if '/courses' in request.path %}text-blue-600 font-semibold{% endif %}">
+                        <i class="fas fa-book mr-1"></i> Cours
+                    </a>
+                    {% if request.user.is_authenticated %}
+                        <a href="{% url 'forum_list' %}" class="text-gray-700 hover:text-blue-600 transition {% if '/forum' in request.path %}text-blue-600 font-semibold{% endif %}">
+                            <i class="fas fa-comments mr-1"></i> Forum
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'about' %}" class="text-gray-700 hover:text-blue-600 transition {% if request.path == '/about/' %}text-blue-600 font-semibold{% endif %}">
+                        <i class="fas fa-info-circle mr-1"></i> A propos
+                    </a>
+                    <a href="{% url 'contact' %}" class="text-gray-700 hover:text-blue-600 transition {% if request.path == '/contact/' %}text-blue-600 font-semibold{% endif %}">
+                        <i class="fas fa-envelope mr-1"></i> Contact
+                    </a>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                {% if request.user.is_authenticated %}
+                    <div class="relative" x-data="{ count: 0 }" x-init="
+                        fetch('{% url 'api_notifications_count' %}')
+                            .then(r => r.json())
+                            .then(data => count = data.count)
+                            .catch(err => console.error(err));
+                        setInterval(() => {
+                            fetch('{% url 'api_notifications_count' %}')
+                                .then(r => r.json())
+                                .then(data => count = data.count)
+                                .catch(err => console.error(err));
+                        }, 60000);
+                    ">
+                        <button @click="notificationsOpen = !notificationsOpen" class="relative p-2 text-gray-700 hover:text-blue-600 transition">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span x-show="count > 0" x-text="count" class="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center"></span>
+                        </button>
+
+                        <div x-show="notificationsOpen" @click.away="notificationsOpen = false" x-cloak class="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-xl overflow-hidden">
+                            <div class="bg-blue-600 text-white px-4 py-3 font-semibold">
+                                Notifications
+                            </div>
+                            <div class="max-h-96 overflow-y-auto">
+                                <a href="{% url 'notifications_list' %}" class="block px-4 py-3 hover:bg-gray-50 transition text-center text-blue-600">
+                                    Voir toutes les notifications
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <button @click="profileOpen = !profileOpen" class="flex items-center space-x-2 text-gray-700 hover:text-blue-600 transition">
+                            {% if request.user.avatar %}
+                                <img src="{{ request.user.avatar.url }}" alt="Avatar" class="h-8 w-8 rounded-full object-cover">
+                            {% else %}
+                                <div class="h-8 w-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold">
+                                    {{ request.user.first_name.0|default:request.user.username.0|upper }}
+                                </div>
+                            {% endif %}
+                            <span class="hidden md:inline">{{ request.user.get_full_name|default:request.user.username }}</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </button>
+
+                        <div x-show="profileOpen" @click.away="profileOpen = false" x-cloak class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl overflow-hidden">
+                            <div class="px-4 py-3 border-b border-gray-200">
+                                <p class="text-sm font-semibold text-gray-900">{{ request.user.get_full_name|default:request.user.username }}</p>
+                                <p class="text-xs text-gray-500">{{ request.user.get_user_type_display }}</p>
+                            </div>
+                            <a href="{% url 'profile' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">
+                                <i class="fas fa-user mr-2"></i> Mon profil
+                            </a>
+                            {% if request.user.is_student %}
+                                <a href="{% url 'dashboard' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">
+                                    <i class="fas fa-tachometer-alt mr-2"></i> Dashboard
+                                </a>
+                                <a href="{% url 'my_courses' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">
+                                    <i class="fas fa-graduation-cap mr-2"></i> Mes cours
+                                </a>
+                            {% elif request.user.is_teacher %}
+                                <a href="{% url 'teacher_dashboard' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">
+                                    <i class="fas fa-tachometer-alt mr-2"></i> Dashboard
+                                </a>
+                                <a href="{% url 'teacher_courses' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">
+                                    <i class="fas fa-chalkboard-teacher mr-2"></i> Mes cours
+                                </a>
+                            {% elif request.user.is_super_admin %}
+                                <a href="{% url 'admin_dashboard' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">
+                                    <i class="fas fa-cog mr-2"></i> Administration
+                                </a>
+                            {% endif %}
+                            <a href="{% url 'change_password' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">
+                                <i class="fas fa-key mr-2"></i> Changer mot de passe
+                            </a>
+                            <form method="post" action="{% url 'logout' %}" class="border-t border-gray-200">
+                                {% csrf_token %}
+                                <button type="submit" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-50 transition">
+                                    <i class="fas fa-sign-out-alt mr-2"></i> Deconnexion
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="hidden md:inline-block px-4 py-2 text-blue-600 hover:text-blue-700 transition font-semibold">
+                        <i class="fas fa-sign-in-alt mr-1"></i> Connexion
+                    </a>
+                    <a href="{% url 'register' %}" class="hidden md:inline-block px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold">
+                        <i class="fas fa-user-plus mr-1"></i> Inscription
+                    </a>
+                {% endif %}
+
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2 text-gray-700 hover:text-blue-600 transition">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <div x-show="mobileMenuOpen" @click.away="mobileMenuOpen = false" x-cloak class="md:hidden border-t border-gray-200 py-4 space-y-2">
+            <a href="{% url 'home' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 transition rounded">
+                <i class="fas fa-home mr-2"></i> Accueil
+            </a>
+            <a href="{% url 'courses_list' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 transition rounded">
+                <i class="fas fa-book mr-2"></i> Cours
+            </a>
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'forum_list' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 transition rounded">
+                    <i class="fas fa-comments mr-2"></i> Forum
+                </a>
+            {% endif %}
+            <a href="{% url 'about' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 transition rounded">
+                <i class="fas fa-info-circle mr-2"></i> A propos
+            </a>
+            <a href="{% url 'contact' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 transition rounded">
+                <i class="fas fa-envelope mr-2"></i> Contact
+            </a>
+            {% if not request.user.is_authenticated %}
+                <a href="{% url 'login' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 transition rounded">
+                    <i class="fas fa-sign-in-alt mr-2"></i> Connexion
+                </a>
+                <a href="{% url 'register' %}" class="block px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 transition rounded">
+                    <i class="fas fa-user-plus mr-2"></i> Inscription
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,23 @@
+{% if breadcrumbs %}
+<nav class="container mx-auto px-4 py-4">
+    <ol class="flex items-center space-x-2 text-sm">
+        <li>
+            <a href="{% url 'home' %}" class="text-blue-600 hover:text-blue-700 transition">
+                <i class="fas fa-home"></i>
+            </a>
+        </li>
+        {% for breadcrumb in breadcrumbs %}
+            <li class="flex items-center space-x-2">
+                <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
+                {% if breadcrumb.url %}
+                    <a href="{{ breadcrumb.url }}" class="text-blue-600 hover:text-blue-700 transition">
+                        {{ breadcrumb.title }}
+                    </a>
+                {% else %}
+                    <span class="text-gray-700 font-medium">{{ breadcrumb.title }}</span>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+</nav>
+{% endif %}

@@ -1,0 +1,58 @@
+<!-- Comment Item Component -->
+<div class="group glass rounded-xl p-5 border border-gray-200 hover-lift">
+    <div class="flex items-start gap-4">
+        <!-- User Avatar -->
+        <div class="flex-shrink-0">
+            {% if comment.user.avatar %}
+                <img src="{{ comment.user.avatar.url }}" alt="{{ comment.user.get_full_name }}" class="w-12 h-12 rounded-xl object-cover">
+            {% else %}
+                <div class="w-12 h-12 bg-gradient-to-br from-ocean-400 to-sunset-400 rounded-xl flex items-center justify-center">
+                    <span class="text-white font-bold text-lg">{{ comment.user.first_name.0 }}{{ comment.user.last_name.0 }}</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Comment Content -->
+        <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between mb-2">
+                <div>
+                    <h4 class="font-bold text-gray-900">{{ comment.user.get_full_name }}</h4>
+                    <p class="text-xs text-gray-500 font-mono">{{ comment.created_at|timesince }} " {{ comment.user.get_level_display }}</p>
+                </div>
+                {% if comment.is_approved %}
+                    <span class="px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-lg flex items-center gap-1">
+                        <i class="fas fa-check-circle"></i>
+                        Approuvé
+                    </span>
+                {% else %}
+                    <span class="px-3 py-1 bg-amber-100 text-amber-700 text-xs font-bold rounded-lg flex items-center gap-1">
+                        <i class="fas fa-clock"></i>
+                        En attente
+                    </span>
+                {% endif %}
+            </div>
+
+            <div class="prose prose-sm max-w-none">
+                <p class="text-gray-700 leading-relaxed">{{ comment.content|linebreaks }}</p>
+            </div>
+
+            <!-- Comment Actions -->
+            <div class="flex items-center gap-4 mt-4">
+                {% if request.user.is_authenticated %}
+                    {% if request.user == comment.user or request.user.is_teacher or request.user.is_admin %}
+                        <button class="text-sm text-rose-600 hover:text-rose-700 font-semibold transition-colors">
+                            <i class="fas fa-trash mr-1"></i>
+                            Supprimer
+                        </button>
+                    {% endif %}
+                    {% if request.user.is_teacher or request.user.is_admin %}
+                        <button onclick="window.location.href='{% url 'teacher_toggle_comment' comment.id %}'" class="text-sm text-ocean-600 hover:text-ocean-700 font-semibold transition-colors">
+                            <i class="fas fa-toggle-{% if comment.is_approved %}off{% else %}on{% endif %} mr-1"></i>
+                            {% if comment.is_approved %}Désapprouver{% else %}Approuver{% endif %}
+                        </button>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

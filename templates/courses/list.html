@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Tous les cours - E-Learning{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+        <h1 class="text-4xl font-bold text-gray-900 mb-2">Catalogue de cours</h1>
+        <p class="text-gray-600">Decouvrez nos cours organises par niveau et categorie</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-lg shadow-md p-6 sticky top-20">
+                <h3 class="text-lg font-bold text-gray-900 mb-4">
+                    <i class="fas fa-filter mr-2"></i>Filtres
+                </h3>
+
+                <form method="get" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Rechercher
+                        </label>
+                        <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="Titre, enseignant..." class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Niveau
+                        </label>
+                        <select name="level" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">Tous les niveaux</option>
+                            <option value="L1" {% if current_level == 'L1' %}selected{% endif %}>Licence 1</option>
+                            <option value="L2" {% if current_level == 'L2' %}selected{% endif %}>Licence 2</option>
+                            <option value="L3" {% if current_level == 'L3' %}selected{% endif %}>Licence 3</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Categorie
+                        </label>
+                        <select name="category" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">Toutes les categories</option>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}" {% if current_category == category.id|slugify %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="flex space-x-2">
+                        <button type="submit" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold">
+                            <i class="fas fa-search mr-2"></i>Filtrer
+                        </button>
+                        <a href="{% url 'courses_list' %}" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition">
+                            <i class="fas fa-times"></i>
+                        </a>
+                    </div>
+                </form>
+
+                <div class="mt-6 pt-6 border-t border-gray-200">
+                    <h4 class="text-sm font-bold text-gray-900 mb-3">Categories populaires</h4>
+                    <div class="space-y-2">
+                        {% for category in categories|slice:":5" %}
+                            <a href="?category={{ category.id }}" class="block text-sm text-gray-600 hover:text-blue-600 transition">
+                                <i class="fas fa-{{ category.icon|default:'folder' }} mr-2" style="color: {{ category.color }}"></i>
+                                {{ category.name }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-3">
+            {% if search_query or current_level or current_category %}
+                <div class="mb-6 flex items-center justify-between bg-blue-50 border-l-4 border-blue-600 p-4 rounded">
+                    <div>
+                        <p class="text-sm text-gray-700">
+                            <strong>{{ courses.paginator.count }}</strong> cours trouve(s)
+                            {% if search_query %} pour "<strong>{{ search_query }}</strong>"{% endif %}
+                        </p>
+                    </div>
+                    <a href="{% url 'courses_list' %}" class="text-sm text-blue-600 hover:text-blue-700">
+                        Effacer les filtres
+                    </a>
+                </div>
+            {% endif %}
+
+            {% if courses %}
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
+                    {% for course in courses %}
+                        {% include 'components/course_card.html' %}
+                    {% endfor %}
+                </div>
+
+                {% if courses.paginator.num_pages > 1 %}
+                    {% with page_obj=courses query_string='' %}
+                        {% include 'components/pagination.html' %}
+                    {% endwith %}
+                {% endif %}
+            {% else %}
+                <div class="bg-white rounded-lg shadow-md p-12 text-center">
+                    <i class="fas fa-search text-gray-300 text-6xl mb-4"></i>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-2">Aucun cours trouve</h3>
+                    <p class="text-gray-600 mb-6">
+                        Essayez de modifier vos criteres de recherche
+                    </p>
+                    <a href="{% url 'courses_list' %}" class="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold">
+                        Voir tous les cours
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
