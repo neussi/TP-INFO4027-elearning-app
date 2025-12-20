@@ -179,6 +179,15 @@ if not DEBUG:
 # Pagination
 PAGINATE_BY = 12
 
+# CSRF Settings
+CSRF_COOKIE_HTTPONLY = False  # Permet au JavaScript d'accéder au cookie
+CSRF_COOKIE_SAMESITE = 'Lax'
+CSRF_TRUSTED_ORIGINS = ['http://127.0.0.1:8000', 'http://localhost:8000']
+# Uniquement pour le développement
+CSRF_FAILURE_VIEW = 'django.views.csrf.csrf_failure'
+CSRF_COOKIE_SECURE = False
+CSRF_USE_SESSIONS = False
+
 
 # Cache (optionnel, pour améliorer les performances)
 CACHES = {
