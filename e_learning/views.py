@@ -17,6 +17,7 @@ from .models import (
 )
 from .forms import (
     UserRegistrationForm, UserLoginForm, UserProfileForm, CustomPasswordChangeForm,
+    
     CourseForm, CourseDocumentForm, CommentForm, ForumTopicForm, ForumPostForm,
     AdminUserCreationForm, CategoryForm, CourseSearchForm
 )

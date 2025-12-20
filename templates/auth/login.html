@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load form_tags %}
 
 {% block title %}Connexion - E-Learning{% endblock %}
 
@@ -7,15 +8,19 @@
 <div class="relative min-h-screen flex items-center justify-center py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
     <!-- Animated Background -->
     <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-ocean-900 to-slate-900">
-        <div class="absolute inset-0 opacity-20" style="background-image: url('data:image/svg+xml,%3Csvg width=%2760%27 height=%2760%27 viewBox=%270 0 60 60%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cg fill=%27none%27 fill-rule=%27evenodd%27%3E%3Cg fill=%27%23ffffff%27 fill-opacity=%270.4%27%3E%3Cpath d=%27M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+        <div class="absolute inset-0 opacity-20"
+            style="background-image: url('data:image/svg+xml,%3Csvg width=%2760%27 height=%2760%27 viewBox=%270 0 60 60%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cg fill=%27none%27 fill-rule=%27evenodd%27%3E%3Cg fill=%27%23ffffff%27 fill-opacity=%270.4%27%3E%3Cpath d=%27M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');">
+        </div>
         <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-ocean-500/30 rounded-full blur-3xl animate-float"></div>
-        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-sunset-500/30 rounded-full blur-3xl animate-float" style="animation-delay: 3s;"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-sunset-500/30 rounded-full blur-3xl animate-float"
+            style="animation-delay: 3s;"></div>
     </div>
 
     <div class="max-w-md w-full relative z-10 animate-scale-in">
         <!-- Logo & Header -->
         <div class="text-center mb-8">
-            <div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-ocean-400 to-sunset-400 rounded-2xl mb-4 animate-float">
+            <div
+                class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-ocean-400 to-sunset-400 rounded-2xl mb-4 animate-float">
                 <i class="fas fa-graduation-cap text-white text-3xl"></i>
             </div>
             <h2 class="text-4xl font-black text-white mb-2">
@@ -33,12 +38,12 @@
                     {% csrf_token %}
 
                     {% if form.non_field_errors %}
-                        <div class="bg-rose-500/20 border-l-4 border-rose-500 p-4 rounded-lg backdrop-blur-sm">
-                            <div class="flex items-center gap-3">
-                                <i class="fas fa-exclamation-circle text-rose-400"></i>
-                                <p class="text-sm text-rose-200">{{ form.non_field_errors.0 }}</p>
-                            </div>
+                    <div class="bg-rose-500/20 border-l-4 border-rose-500 p-4 rounded-lg backdrop-blur-sm">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-exclamation-circle text-rose-400"></i>
+                            <p class="text-sm text-rose-200">{{ form.non_field_errors.0 }}</p>
                         </div>
+                    </div>
                     {% endif %}
 
                     <div class="space-y-2">
@@ -47,7 +52,7 @@
                         </label>
                         {{ form.username }}
                         {% if form.username.errors %}
-                            <p class="text-sm text-rose-400">{{ form.username.errors.0 }}</p>
+                        <p class="text-sm text-rose-400">{{ form.username.errors.0 }}</p>
                         {% endif %}
                     </div>
 
@@ -55,24 +60,50 @@
                         <label for="id_password" class="block text-sm font-bold text-white">
                             Mot de passe
                         </label>
-                        {{ form.password }}
+                        <div class="relative">
+                         {{ form.password|add_class:"w-full px-4 py-3 pr-12 rounded-xl border border-white/20 bg-white/5 backdrop-blur-sm text-white placeholder-gray-400 focus:ring-2 focus:ring-ocean-500 focus:border-transparent transition-all duration-300" }}
+                            <button type="button"
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-blue-500"
+                                onclick="togglePassword(this)">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <svg class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
+                                </svg>
+                            </button>
+                        </div>
+
+
                         {% if form.password.errors %}
-                            <p class="text-sm text-rose-400">{{ form.password.errors.0 }}</p>
+                        <p class="text-sm text-rose-400">{{ form.password.errors.0 }}</p>
                         {% endif %}
                     </div>
 
+
+
                     <div class="flex items-center justify-between text-sm">
-                        <label class="flex items-center gap-2 text-gray-300 hover:text-white transition-colors cursor-pointer">
-                            <input type="checkbox" name="remember_me" class="w-4 h-4 rounded border-gray-600 bg-white/5 text-ocean-500 focus:ring-ocean-500 focus:ring-offset-0">
+                        <label
+                            class="flex items-center gap-2 text-gray-300 hover:text-white transition-colors cursor-pointer">
+                            <input type="checkbox" name="remember_me"
+                                class="w-4 h-4 rounded border-gray-600 bg-white/5 text-ocean-500 focus:ring-ocean-500 focus:ring-offset-0">
                             <span>Se souvenir de moi</span>
                         </label>
-                        <a href="{% url 'password_reset' %}" class="text-ocean-400 hover:text-ocean-300 transition-colors font-semibold">
+                        <a href="{% url 'password_reset' %}"
+                            class="text-ocean-400 hover:text-ocean-300 transition-colors font-semibold">
                             Mot de passe oublié?
                         </a>
                     </div>
 
-                    <button type="submit" class="group relative w-full py-4 px-6 bg-gradient-to-r from-ocean-500 to-sunset-500 text-white rounded-xl font-bold text-lg overflow-hidden hover:scale-105 transition-transform">
-                        <div class="absolute inset-0 bg-gradient-to-r from-ocean-600 to-sunset-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <button type="submit"
+                        class="group relative w-full py-4 px-6 bg-gradient-to-r from-ocean-500 to-sunset-500 text-white rounded-xl font-bold text-lg overflow-hidden hover:scale-105 transition-transform">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-r from-ocean-600 to-sunset-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                        </div>
                         <span class="relative flex items-center justify-center gap-2">
                             <i class="fas fa-sign-in-alt"></i>
                             Se connecter
@@ -91,7 +122,8 @@
                     </div>
 
                     <div class="mt-6">
-                        <a href="{% url 'register' %}" class="group w-full flex items-center justify-center gap-2 py-4 px-6 border-2 border-ocean-400 text-ocean-400 rounded-xl font-bold hover:bg-ocean-400/10 transition-all">
+                        <a href="{% url 'register' %}"
+                            class="group w-full flex items-center justify-center gap-2 py-4 px-6 border-2 border-ocean-400 text-ocean-400 rounded-xl font-bold hover:bg-ocean-400/10 transition-all">
                             <i class="fas fa-user-plus"></i>
                             Créer un compte
                             <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
@@ -102,11 +134,36 @@
         </div>
 
         <div class="mt-8 text-center">
-            <a href="{% url 'home' %}" class="inline-flex items-center gap-2 text-gray-300 hover:text-white transition-colors font-mono text-sm">
+            <a href="{% url 'home' %}"
+                class="inline-flex items-center gap-2 text-gray-300 hover:text-white transition-colors font-mono text-sm">
                 <i class="fas fa-arrow-left"></i>
                 Retour à l'accueil
             </a>
         </div>
     </div>
 </div>
+
+
+
+
+<script>
+function togglePassword(button) {
+    const input = button.parentElement.querySelector('input[type="password"], input[type="text"]');
+    const eyeOpen = button.querySelector('svg:not(.hidden)');
+    const eyeSlash = button.querySelector('svg.hidden');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        eyeOpen.classList.add('hidden');
+        eyeSlash.classList.remove('hidden');
+    } else {
+        input.type = 'password';
+        eyeSlash.classList.add('hidden');
+        eyeOpen.classList.remove('hidden');
+    }
+    input.focus();
+}
+</script>
+
+
 {% endblock %}
