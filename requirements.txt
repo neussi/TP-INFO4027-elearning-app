@@ -1,52 +1,31 @@
-# =============================
 # Framework principal
-# =============================
 Django==4.2.6
 
-# =============================
-# Base de données
-# =============================
-mysqlclient==2.2.0
-
-# =============================
 # Gestion des fichiers & images
-# =============================
 Pillow==10.1.0
-django-cleanup==8.0.0        # Supprime automatiquement les anciens fichiers médias
+django-cleanup==8.0.0
 
-# =============================
 # Variables d'environnement
-# =============================
 python-dotenv==1.0.0
 
-# =============================
 # Sécurité
-# =============================
-django-environ==0.11.2       # Alternative pro à python-dotenv (optionnelle)
-django-cors-headers==4.3.1   # CORS (API / frontend séparé)
-django-ratelimit==4.1.0      # Protection contre le spam & abus
+django-environ==0.11.2
+django-cors-headers==4.3.1
+django-ratelimit==4.1.0
 
-# =============================
 # Performance & production
-# =============================
-gunicorn==21.2.0             # Serveur WSGI production
-whitenoise==6.6.0            # Fichiers statiques sans serveur externe
-django-redis==5.4.0          # Cache Redis
+gunicorn==21.2.0
+whitenoise==6.6.0
+django-redis==5.4.0
 
-# =============================
 # Outils développeur
-# =============================
-django-debug-toolbar==4.2.0  # Debug en développement
-ipython==8.18.1              # Shell amélioré
-django-extensions==3.2.3     # Commandes utiles (shell_plus, graph_models)
+django-debug-toolbar==4.2.0
+ipython==8.18.1
+django-extensions==3.2.3
 
-# =============================
-# Tâches asynchrones (optionnel)
-# =============================
+# Tâches asynchrones
 celery==5.3.6
 redis==5.0.1
 
-# =============================
-# API / JSON (optionnel)
-# =============================
+# API / JSON
 djangorestframework==3.14.0
