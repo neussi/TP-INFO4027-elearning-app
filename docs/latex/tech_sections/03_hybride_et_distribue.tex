@@ -1,0 +1,101 @@
+\chapter{Scénarios 3 et 4 : Déploiements Hybride et Distribué Multi-Serveurs}
+
+\section{Scénario 3 : Déploiement Hybride (De A à Z)}
+\textbf{URL publique :} \url{https://uy1-learning-hybrid.npe-techs.com} (Branche Git : \texttt{deploy/hybrid})
+
+\subsection{Principe Architectural}
+Le scénario hybride répond au besoin de souveraineté des données : les conteneurs applicatifs sans état (\textit{stateless}) sont exécutés sur le nœud Cloud public (Serveur 1, \texttt{77.216.156.186}), tandis que les bases de données PostgreSQL restent hébergées sur un serveur distant dédié aux données (\texttt{167.86.88.92:47811}). Un cache Redis local au nœud Cloud réduit la latence des requêtes répétées.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{diagrams/diag_03_hybrid.png}
+\caption{Architecture du déploiement hybride entre le plan applicatif Cloud et le plan données souverain.}
+\end{figure}
+
+\subsection{Configuration \texttt{docker-compose.hybrid.yml} et Commandes}
+Le fichier \texttt{docker-compose.hybrid.yml} paramètre dynamiquement l'hôte de la base via les variables d'environnement \texttt{HYBRID\_DB\_HOST} et \texttt{HYBRID\_DB\_PORT}, et lie le Gateway sur \texttt{127.0.0.1:8088} derrière le reverse proxy Nginx HTTPS :
+\begin{lstlisting}[language=bash]
+# 1. Synchronisation vers le Serveur 1
+rsync -avz docker-compose.hybrid.yml microservices root@77.216.156.186:/opt/elearning-microservices/
+
+# 2. Lancement de la pile hybride sur le Serveur 1
+cd /opt/elearning-microservices
+HYBRID_DB_HOST=167.86.88.92 HYBRID_DB_PORT=47811 \
+  docker compose -p elearning-hybrid -f docker-compose.hybrid.yml up -d --build
+
+# 3. Verification de l'en-tete X-Node-Name et des donnees distantes
+curl -s -D - https://uy1-learning-hybrid.npe-techs.com/api/v1/courses | grep -i x-node-name
+# Resultat attendu : x-node-name: cloud-hybrid-course
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{images/04_microservices_hybrid.png}
+\caption{Interface dédiée de la branche \texttt{deploy/hybrid} (\url{https://uy1-learning-hybrid.npe-techs.com}).}
+\end{figure}
+
+% ==================== SCENARIO 4 ====================
+\section{Scénario 4 : Déploiement Distribué sur 2 Serveurs (De A à Z)}
+\textbf{URL publique :} \url{https://uy1-learning-dist.npe-techs.com} (Branche Git : \texttt{deploy/distributed})
+
+\subsection{Étape A : Audit de Sécurité Préalable sur le Serveur 2}
+Le Serveur 2 (\texttt{167.86.88.92}) hébergeant déjà plus de vingt conteneurs de production (\texttt{comsas\_web}, \texttt{wifylink\_prod\_*}, \texttt{npe\_tech\_*}, \texttt{schoolforall\_*}, etc.) et un cluster \texttt{k3s} sur le port \texttt{6443}, un audit complet des ports a été exécuté avant toute installation :
+\begin{lstlisting}[language=bash]
+ssh -p 48127 -i ~/.ssh/id_ed25519 patrice@167.86.88.92 \
+  "ss -tulpn; docker ps --format 'table {{.Names}}\t{{.Ports}}'"
+\end{lstlisting}
+Cet audit a permis de sélectionner une plage de ports non standards et totalement libre (\texttt{47811--47813}) et un répertoire isolé (\texttt{/home/patrice/tp-elearning-worker}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{diagrams/diag_04_distributed.png}
+\caption{Topologie distribuée sur deux serveurs avec répartition Round-Robin et ports isolés.}
+\end{figure}
+
+\subsection{Étape B : Déploiement du Nœud Worker sur le Serveur 2}
+Le fichier \texttt{docker-compose.distributed.server2.yml} déploie :
+\begin{itemize}
+    \item \texttt{tp-elearning-postgres-s2} sur le port \texttt{47811} (bases \texttt{auth\_db}, \texttt{course\_db}, \texttt{community\_db}).
+    \item \texttt{tp-elearning-course-s2} sur le port \texttt{47812} (\texttt{NODE\_NAME=srv2-167.86.88.92}), connecté au Redis du Serveur 1 (\texttt{77.216.156.186:47815}).
+    \item \texttt{tp-elearning-community-s2} sur le port \texttt{47813}.
+\end{itemize}
+\begin{lstlisting}[language=bash]
+cd /home/patrice/tp-elearning-worker
+docker compose -f docker-compose.distributed.server2.yml up -d --build
+docker compose -f docker-compose.distributed.server2.yml ps
+\end{lstlisting}
+
+\subsection{Étape C : Déploiement du Nœud Principal et Load Balancer sur le Serveur 1}
+Le fichier \texttt{microservices/gateway/nginx.distributed.conf} configure la répartition \textit{Round-Robin} avec tolérance aux pannes (\texttt{max\_fails=2 fail\_timeout=10s}) :
+\begin{lstlisting}
+upstream course_upstream {
+    server course-service:8002 max_fails=2 fail_timeout=10s;
+    server 167.86.88.92:47812 max_fails=2 fail_timeout=10s;
+}
+upstream community_upstream {
+    server 167.86.88.92:47813 max_fails=2 fail_timeout=10s;
+}
+\end{lstlisting}
+
+\textbf{Commandes de lancement et test Round-Robin :}
+\begin{lstlisting}[language=bash]
+# Sur le Serveur 1
+cd /opt/elearning-microservices
+docker compose -f docker-compose.distributed.server1.yml up -d --build
+
+# Verification de l'alternance entre les 2 serveurs
+for i in 1 2 3 4; do
+  curl -s -D - -o /dev/null https://uy1-learning-dist.npe-techs.com/api/v1/courses | grep -i x-node-name
+done
+# Sortie observee :
+# x-node-name: srv2-167.86.88.92
+# x-node-name: srv1-77.216.156.186
+# x-node-name: srv2-167.86.88.92
+# x-node-name: srv1-77.216.156.186
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{images/03_microservices_dist.png}
+\caption{Interface dédiée de la branche \texttt{deploy/distributed} (\url{https://uy1-learning-dist.npe-techs.com}).}
+\end{figure}

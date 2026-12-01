@@ -1,0 +1,141 @@
+\chapter{Scénarios 1 et 2 : Déploiement Local et Migration des Données}
+
+\section{Scénario 1 : Déploiement en Local (De A à Z)}
+Le déploiement local se décline en deux étapes successives : la mise en conteneur du monolithe d'origine (point de comparaison) puis le lancement complet de la pile microservices sur le poste de développement.
+
+\subsection{Étape A : Construction et Lancement du Monolithe Django}
+À la racine du projet, le fichier \texttt{Dockerfile} encapsule Django 4.2.6 et ses dépendances (\texttt{requirements.txt}) dans une image \texttt{python:3.11-slim} :
+\begin{lstlisting}[language=bash]
+# 1. Construction de l'image Docker monolithique
+docker build -t elearning-app .
+
+# 2. Lancement avec montage des volumes SQLite et Media
+docker run -d -p 8000:8000 \
+  -v "$(pwd)/db.sqlite3:/app/db.sqlite3" \
+  -v "$(pwd)/media:/app/media" \
+  --name elearning elearning-app
+
+# 3. Verification des logs et de la disponibilite HTTP
+docker logs elearning
+curl -I http://localhost:8000/
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{images/01_monolith_local.png}
+\caption{Application monolithique Django accessible localement sur \texttt{http://localhost:8000}.}
+\end{figure}
+
+\subsection{Étape B : Orchestration de la Pile Microservices Locale}
+Le fichier \texttt{docker-compose.local.yml} orchestre 7 conteneurs reliés par un réseau bridge Docker dédié. Le port PostgreSQL est mappé sur \texttt{5440} côté hôte pour éviter tout conflit avec d'autres instances locales (\texttt{5432} ou \texttt{5439}).
+
+\begin{lstlisting}
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: elearning
+      POSTGRES_PASSWORD: elearning_secret
+    volumes:
+      - postgres_local_data:/var/lib/postgresql/data
+      - ./microservices/migration/init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql:ro
+    ports: ["5440:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U elearning"]
+  redis:
+    image: redis:7-alpine
+  auth-service:
+    build: ./microservices/auth-service
+    environment:
+      DATABASE_URL: postgresql://elearning:elearning_secret@postgres:5432/auth_db
+  course-service:
+    build: ./microservices/course-service
+    environment:
+      DATABASE_URL: postgresql://elearning:elearning_secret@postgres:5432/course_db
+      REDIS_URL: redis://redis:6379/0
+  community-service:
+    build: ./microservices/community-service
+    environment:
+      DATABASE_URL: postgresql://elearning:elearning_secret@postgres:5432/community_db
+  frontend:
+    build: ./microservices/frontend
+  gateway:
+    build: ./microservices/gateway
+    ports: ["8080:80"]
+\end{lstlisting}
+
+\textbf{Commandes de lancement et de vérification :}
+\begin{lstlisting}[language=bash]
+# Construire et demarrer les 7 conteneurs en arriere-plan
+docker compose -f docker-compose.local.yml up -d --build
+
+# Verifier l'etat de sante de tous les conteneurs
+docker compose -f docker-compose.local.yml ps
+
+# Tester l'API Gateway et les trois microservices
+curl -s http://localhost:8080/gateway-health
+curl -s http://localhost:8080/api/v1/categories
+curl -s http://localhost:8080/api/v1/courses
+curl -s http://localhost:8080/api/v1/stats/overview
+\end{lstlisting}
+
+% ==================== SCENARIO 2 ====================
+\section{Scénario 2 : Migration des Données (\textit{Zero-Loss} SQLite vers PostgreSQL)}
+
+La séparation en microservices impose de distribuer les données historiques de \texttt{db.sqlite3} dans trois bases PostgreSQL distinctes sans perte d'identifiants ni rupture de clés étrangères.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{diagrams/diag_02_migration.png}
+\caption{Workflow complet de migration des données de SQLite vers les 3 bases PostgreSQL.}
+\end{figure}
+
+\subsection{Étape A : Initialisation Automatique des Trois Bases}
+Le fichier \texttt{microservices/migration/init-dbs.sql} est monté dans \texttt{/docker-entrypoint-initdb.d/} du conteneur PostgreSQL :
+\begin{lstlisting}[language=SQL]
+CREATE DATABASE auth_db;
+CREATE DATABASE course_db;
+CREATE DATABASE community_db;
+\end{lstlisting}
+
+\subsection{Étape B : Fonctionnement du Script \texttt{migrate\_sqlite\_to\_postgres.py}}
+Le script réalise les opérations suivantes dans l'ordre strict :
+\begin{enumerate}
+    \item \textbf{Connexion SQLite :} Lecture en dictionnaire (\texttt{sqlite3.Row}) des tables \texttt{e\_learning\_*}.
+    \item \textbf{Migration \texttt{auth\_db.users} :} Copie des utilisateurs avec conservation exacte des empreintes \texttt{pbkdf2\_sha256}, des rôles (\texttt{ADMIN}, \texttt{TEACHER}, \texttt{STUDENT}) et construction d'un dictionnaire mémoire \texttt{user\_map[id] = full\_name}.
+    \item \textbf{Migration \texttt{course\_db} :} Insertion des catégories, cours (avec injection de \texttt{teacher\_name} depuis \texttt{user\_map}), documents attachés et inscriptions.
+    \item \textbf{Migration \texttt{community\_db} :} Insertion des commentaires (avec \texttt{author\_name}), notifications et journaux d'activité.
+    \item \textbf{Réinitialisation des séquences :} Exécution de \texttt{setval(pg\_get\_serial\_sequence(...))} sur chaque table afin que les futures créations via l'API incrémentent correctement les clés primaires.
+    \item \textbf{Audit final :} Comparaison automatique des \texttt{COUNT(*)} entre source et cible.
+\end{enumerate}
+
+\subsection{Étape C : Exécution et Preuve d'Intégrité}
+\begin{lstlisting}[language=bash]
+docker run --rm --network projet_elearning_docker_default \
+  -v "$(pwd)/db.sqlite3:/data/db.sqlite3:ro" \
+  -v "$(pwd)/microservices/migration:/mig:ro" \
+  -e SQLITE_PATH=/data/db.sqlite3 \
+  -e AUTH_DB_URL=postgresql://elearning:elearning_secret@postgres:5432/auth_db \
+  -e COURSE_DB_URL=postgresql://elearning:elearning_secret@postgres:5432/course_db \
+  -e COMMUNITY_DB_URL=postgresql://elearning:elearning_secret@postgres:5432/community_db \
+  projet_elearning_docker-auth-service python /mig/migrate_sqlite_to_postgres.py
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\caption{Résultats de l'audit post-migration exécuté sur les environnements Local, Distribué et Kubernetes.}
+\begin{tabular}{@{}l l c c c@{}}
+\toprule
+\textbf{Table source (SQLite)} & \textbf{Base / Table cible (PostgreSQL)} & \textbf{Source} & \textbf{Cible} & \textbf{Statut} \\
+\midrule
+\texttt{e\_learning\_user} & \texttt{auth\_db.users} & 10 & 10 & Validé \\
+\texttt{e\_learning\_category} & \texttt{course\_db.categories} & 9 & 9 & Validé \\
+\texttt{e\_learning\_course} & \texttt{course\_db.courses} & 3 & 3 & Validé \\
+\texttt{e\_learning\_coursedocument} & \texttt{course\_db.course\_documents} & 3 & 3 & Validé \\
+\texttt{e\_learning\_enrollment} & \texttt{course\_db.enrollments} & 4 & 4 & Validé \\
+\texttt{e\_learning\_comment} & \texttt{community\_db.comments} & 1 & 1 & Validé \\
+\texttt{e\_learning\_notification} & \texttt{community\_db.notifications} & 8 & 8 & Validé \\
+\texttt{e\_learning\_useractivity} & \texttt{community\_db.user\_activities} & 77 & 77 & Validé \\
+\bottomrule
+\end{tabular}
+\end{table}

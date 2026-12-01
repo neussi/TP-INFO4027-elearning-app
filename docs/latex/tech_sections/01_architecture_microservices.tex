@@ -1,0 +1,115 @@
+\chapter{Architecture Microservices, API REST et Frontend Découplé}
+
+\section{Audit Technique de l'Application Monolithique Initiale}
+L'application de départ repose sur le framework \textbf{Django 4.2.6} selon le modèle MVT (\textit{Model-View-Template}), avec une base embarquée SQLite (\texttt{db.sqlite3}). L'ensemble des fonctionnalités (gestion des utilisateurs, catalogue de cours L1--L3, téléchargement de documents PDF, commentaires, forum de discussion, notifications et suivi d'activité) est regroupé dans une application unique (\texttt{e\_learning/}).
+
+D'un point de vue système et exploitation, cette structure présente quatre limitations majeures :
+\begin{enumerate}
+    \item \textbf{Contention d'écriture sur SQLite :} Le moteur SQLite verrouille l'intégralité du fichier lors des opérations d'écriture, empêchant toute montée en charge concurrente.
+    \item \textbf{Couplage Présentation / Métier :} Les gabarits HTML Django (\texttt{templates/}) sont rendus côté serveur et dépendent directement de l'ORM Python.
+    \item \textbf{Sessions liées à l'hôte :} Sans serveur de cache partagé, l'état de session empêche le déploiement horizontal sur plusieurs nœuds.
+    \item \textbf{Déploiement tout-ou-rien :} Toute modification sur le module forum impose de redémarrer le serveur qui gère également l'authentification et les cours.
+\end{enumerate}
+
+\section{Architecture Cible et Découpage en Microservices}
+Pour lever ces verrous, l'application a été réarchitecturée en \textbf{trois microservices métiers FastAPI}, un \textbf{API Gateway Nginx} et un \textbf{Frontend SPA} autonome (Figure~\ref{fig:tech_arch_global}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{diagrams/diag_01_microservices.png}
+\caption{Architecture globale en microservices, API Gateway Nginx, Redis et Frontend SPA découplé.}
+\label{fig:tech_arch_global}
+\end{figure}
+
+\subsection{Arborescence Complète du Dépôt}
+\begin{lstlisting}
+projet_elearning_docker/
+|-- .github/workflows/ci-cd.yml          # Pipeline CI/CD GitHub Actions
+|-- Dockerfile                           # Image du monolithe Django initial
+|-- docker-compose.local.yml             # Scenario 1 : Pile microservices locale
+|-- docker-compose.hybrid.yml            # Scenario 3 : Pile hybride Cloud + DB distante
+|-- docker-compose.distributed.server1.yml # Scenario 4 : Noeud principal (77.216.156.186)
+|-- docker-compose.distributed.server2.yml # Scenario 4 : Noeud isole (167.86.88.92)
+|-- microservices/
+|   |-- auth-service/                    # Service Identites & JWT (:8001)
+|   |-- course-service/                  # Service Cours, PDF & Inscriptions (:8002)
+|   |-- community-service/               # Service Commentaires, Forum & Stats (:8003)
+|   |-- frontend/                        # Application SPA HTML5/Tailwind/Alpine.js
+|   |-- gateway/                         # Configuration Nginx Gateway & Load Balancer
+|   |-- migration/                       # Script Python SQLite -> PostgreSQL + init-dbs.sql
+|   `-- k8s/                             # Manifestes Kubernetes (Namespace, PVC, Deployments)
+\end{lstlisting}
+
+\section{Spécification Détaillée des Microservices}
+
+\subsection{Microservice 1 : \texttt{auth-service} (Port 8001)}
+Responsable de l'authentification, de la délivrance des jetons JWT et de l'administration des comptes (\texttt{ADMIN}, \texttt{TEACHER}, \texttt{STUDENT}). Il possède sa propre base PostgreSQL (\texttt{auth\_db}).
+
+\textbf{Compatibilité cryptographique avec Django :} Les utilisateurs migrés depuis \texttt{db.sqlite3} disposent de mots de passe hachés au format Django \texttt{pbkdf2\_sha256\$iterations\$salt\$hash}. Le module \texttt{security.py} implémente la vérification HMAC-SHA256 identique à Django ainsi que le hachage \texttt{bcrypt} pour les nouveaux inscrits.
+
+\begin{table}[H]
+\centering
+\caption{Points de terminaison REST exposés par \texttt{auth-service}.}
+\begin{tabularx}{\textwidth}{@{}p{1.6cm} p{5.2cm} X@{}}
+\toprule
+\textbf{Méthode} & \textbf{Route} & \textbf{Description} \\
+\midrule
+\texttt{GET} & \texttt{/health} & Sonde de santé du service et nom du nœud. \\
+\texttt{POST} & \texttt{/api/v1/auth/register} & Inscription étudiant/enseignant et retour du JWT. \\
+\texttt{POST} & \texttt{/api/v1/auth/login} & Authentification (PBKDF2/Bcrypt) et émission JWT. \\
+\texttt{GET} & \texttt{/api/v1/auth/me} & Profil de l'utilisateur authentifié. \\
+\texttt{PUT} & \texttt{/api/v1/auth/me} & Mise à jour du profil personnel. \\
+\texttt{GET} & \texttt{/api/v1/users} & Liste complète des utilisateurs (réservé \texttt{ADMIN}). \\
+\texttt{POST} & \texttt{/api/v1/users} & Création administrative d'un compte. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Microservice 2 : \texttt{course-service} (Port 8002)}
+Gère les catégories, les cours par niveau (\texttt{L1}, \texttt{L2}, \texttt{L3}), le téléversement et le téléchargement sécurisé des supports PDF/DOC/PPT, les inscriptions et la progression étudiante. Il s'appuie sur \texttt{course\_db} (PostgreSQL 16) et un cache \textbf{Redis 7}.
+
+\begin{table}[H]
+\centering
+\caption{Points de terminaison REST exposés par \texttt{course-service}.}
+\begin{tabularx}{\textwidth}{@{}p{1.6cm} p{5.5cm} X@{}}
+\toprule
+\textbf{Méthode} & \textbf{Route} & \textbf{Description} \\
+\midrule
+\texttt{GET} & \texttt{/api/v1/categories} & Liste des catégories actives. \\
+\texttt{GET} & \texttt{/api/v1/courses} & Catalogue filtrable (\texttt{level}, \texttt{category\_id}, \texttt{search}). \\
+\texttt{GET} & \texttt{/api/v1/courses/\{ref\}} & Détail d'un cours (ID ou slug) et incrément des vues. \\
+\texttt{POST} & \texttt{/api/v1/courses} & Création de cours (\texttt{TEACHER} ou \texttt{ADMIN}). \\
+\texttt{POST} & \texttt{/api/v1/courses/\{id\}/documents} & Upload de support PDF/DOC/PPT (\texttt{multipart/form-data}). \\
+\texttt{GET} & \texttt{/api/v1/documents/\{id\}/download} & Téléchargement et compteur. \\
+\texttt{POST} & \texttt{/api/v1/courses/\{id\}/enroll} & Inscription d'un étudiant à un cours. \\
+\texttt{PATCH} & \texttt{/api/v1/enrollments/\{id\}/progress} & Mise à jour du pourcentage de progression (0--100\%). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Microservice 3 : \texttt{community-service} (Port 8003)}
+Gère les interactions sociales et statistiques sur la base \texttt{community\_db} : commentaires sur les cours, modération enseignant, forum de discussion (sujets et réponses), notifications et statistiques agrégées (\texttt{/api/v1/stats/overview}).
+
+\section{API Gateway Nginx et Frontend SPA Découplé}
+L'API Gateway (\texttt{microservices/gateway/nginx.conf}) centralise l'ensemble du trafic entrant :
+\begin{lstlisting}
+location ~ ^/api/v1/(auth|users) { proxy_pass http://auth_upstream; }
+location ~ ^/api/v1/(categories|courses|documents|enrollments) { proxy_pass http://course_upstream; }
+location ~ ^/api/v1/(comments|forum|notifications|stats) { proxy_pass http://community_upstream; }
+location / { proxy_pass http://frontend_upstream; }
+\end{lstlisting}
+
+Le Frontend (\texttt{microservices/frontend/src/}) est servi par un conteneur \texttt{nginx:1.27-alpine} dédié. Il ne contient aucun code Python ni accès SQL : toute interaction passe par la fonction JavaScript \texttt{api()} qui injecte l'en-tête \texttt{Authorization: Bearer <token>} et récupère les en-têtes \texttt{X-Service} et \texttt{X-Node-Name} retournés par les microservices.
+
+\subsection{Conteneurisation Type d'un Microservice (\texttt{Dockerfile})}
+\begin{lstlisting}[language=bash]
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libpq-dev && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app ./app
+EXPOSE 8001
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001"]
+\end{lstlisting}

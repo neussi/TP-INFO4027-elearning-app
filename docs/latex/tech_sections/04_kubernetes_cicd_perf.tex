@@ -1,0 +1,156 @@
+\chapter{Scénario 5 : Kubernetes (\texttt{k3s}), Reverse Proxy HTTPS, CI/CD et Performances}
+
+\section{Orchestration Kubernetes (\texttt{k3s}) (De A à Z)}
+\textbf{URL publique :} \url{https://uy1-learning.npe-techs.com} (Branche Git : \texttt{deploy/kubernetes})
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{diagrams/diag_05_kubernetes_cicd.png}
+\caption{Architecture du cluster Kubernetes \texttt{k3s} et pipeline CI/CD GitHub Actions.}
+\end{figure}
+
+\subsection{Étape A : Installation de \texttt{k3s} sur le Serveur 1}
+Afin de réutiliser directement les images Docker construites sur le Serveur 1 et d'éviter un conflit sur le port \texttt{80} avec Nginx, \texttt{k3s} est installé avec le runtime Docker et sans Traefik :
+\begin{lstlisting}[language=bash]
+curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC='--docker --disable traefik' sh -
+kubectl get nodes
+# NAME         STATUS   ROLES           AGE   VERSION
+# vmi3802145   Ready    control-plane   17s   v1.37.2+k3s1
+\end{lstlisting}
+
+\subsection{Étape B : Structure des Manifestes (\texttt{microservices/k8s/})}
+\begin{enumerate}
+    \item \textbf{\texttt{00-namespace-config.yaml}} : Crée le namespace \texttt{elearning}, le \texttt{Secret} \texttt{elearning-secrets} (\texttt{JWT\_SECRET}, identifiants PostgreSQL) et le \texttt{ConfigMap} \texttt{elearning-init-sql} (\texttt{init-dbs.sql}).
+    \item \textbf{\texttt{01-databases.yaml}} : Déclare un \texttt{PersistentVolumeClaim} de \texttt{2Gi} (\texttt{postgres-pvc}), le \texttt{Deployment} et \texttt{Service} \texttt{postgres:5432}, ainsi que \texttt{redis:6379}.
+    \item \textbf{\texttt{02-microservices.yaml}} : Déploie \texttt{auth-service}, \texttt{course-service} et \texttt{community-service} avec \textbf{2 réplicas} chacun, des sondes \texttt{readinessProbe} sur \texttt{/health} et l'injection du nom du Pod dans \texttt{NODE\_NAME}.
+    \item \textbf{\texttt{03-frontend-gateway.yaml}} : Déploie \texttt{frontend} (2 réplicas) et \texttt{gateway} exposé sur \texttt{NodePort 30080}.
+\end{enumerate}
+
+\subsection{Étape C : Déploiement, Migration vers le PVC et Vérification}
+\begin{lstlisting}[language=bash]
+# 1. Appliquer tous les manifestes
+kubectl apply -f /opt/elearning-microservices/microservices/k8s/
+
+# 2. Verifier que tous les Pods sont en etat 1/1 Running
+kubectl get pods -n elearning
+
+# 3. Migrer les donnees SQLite vers le Service postgres du cluster
+PG_IP=$(kubectl get svc postgres -n elearning -o jsonpath='{.spec.clusterIP}')
+docker run --rm \
+  -v /opt/elearning-microservices/db.sqlite3:/data/db.sqlite3:ro \
+  -v /opt/elearning-microservices/microservices/migration:/mig:ro \
+  -e SQLITE_PATH=/data/db.sqlite3 \
+  -e AUTH_DB_URL=postgresql://elearning:elearning_secret@${PG_IP}:5432/auth_db \
+  -e COURSE_DB_URL=postgresql://elearning:elearning_secret@${PG_IP}:5432/course_db \
+  -e COMMUNITY_DB_URL=postgresql://elearning:elearning_secret@${PG_IP}:5432/community_db \
+  elearning-microservices-auth-service python /mig/migrate_sqlite_to_postgres.py
+
+# 4. Tester le point d'entree NodePort
+curl -s http://127.0.0.1:30080/gateway-health
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{images/02_microservices_k8s.png}
+\caption{Interface dédiée de la branche \texttt{deploy/kubernetes} (\url{https://uy1-learning.npe-techs.com}).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{images/05_swagger_auth.png}
+\caption{Documentation OpenAPI/Swagger du microservice \texttt{auth-service}.}
+\end{figure}
+
+\section{Configuration Reverse Proxy HTTPS (Nginx + Cloudflare)}
+Sur le Serveur 1 (\texttt{/etc/nginx/sites-available/elearning.conf}), Nginx termine le chiffrement TLS (certificat \texttt{/etc/nginx/ssl/npe-techs.crt} compatible Cloudflare Full SSL) et dirige chaque sous-domaine vers sa pile dédiée :
+\begin{lstlisting}
+server {
+    listen 80; listen 443 ssl;
+    server_name uy1-learning.npe-techs.com;
+    ssl_certificate /etc/nginx/ssl/npe-techs.crt;
+    ssl_certificate_key /etc/nginx/ssl/npe-techs.key;
+    location / { proxy_pass http://127.0.0.1:30080; }
+}
+server {
+    listen 80; listen 443 ssl;
+    server_name uy1-learning-dist.npe-techs.com;
+    ssl_certificate /etc/nginx/ssl/npe-techs.crt;
+    ssl_certificate_key /etc/nginx/ssl/npe-techs.key;
+    location / { proxy_pass http://127.0.0.1:8090; }
+}
+server {
+    listen 80; listen 443 ssl;
+    server_name uy1-learning-hybrid.npe-techs.com;
+    ssl_certificate /etc/nginx/ssl/npe-techs.crt;
+    ssl_certificate_key /etc/nginx/ssl/npe-techs.key;
+    location / { proxy_pass http://127.0.0.1:8088; }
+}
+\end{lstlisting}
+
+\section{Pipeline CI/CD GitHub Actions (\texttt{.github/workflows/ci-cd.yml})}
+À chaque \texttt{push} ou \texttt{pull\_request} sur la branche \texttt{main}, trois jobs s'enchaînent :
+\begin{enumerate}
+    \item \textbf{\texttt{lint-and-test}} : Matrice sur \texttt{auth-service}, \texttt{course-service} et \texttt{community-service} ; installe les dépendances et valide l'importation de l'application FastAPI.
+    \item \textbf{\texttt{build-and-push-images}} : Construit les 5 images Docker et les publie sur GitHub Container Registry (\texttt{ghcr.io}).
+    \item \textbf{\texttt{deploy-production}} : Déploiement SSH automatique sur le Serveur 1 lorsque \texttt{vars.ENABLE\_CD == 'true'} et que les secrets \texttt{SERVER1\_HOST} et \texttt{SSH\_PRIVATE\_KEY} sont configurés.
+\end{enumerate}
+
+\section{Synthèse des Performances Mesurées}
+
+\begin{table}[H]
+\centering
+\caption{Latences HTTP mesurées (10 requêtes par cible).}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+\textbf{Architecture} & \textbf{Succès} & \textbf{Moyenne (ms)} & \textbf{Min (ms)} & \textbf{Max (ms)} \\
+\midrule
+Monolithe Local (Django :8000) & 10/10 & 126,9 & 54,0 & 548,8 \\
+Microservices Local (Gateway :8080) & 10/10 & 140,5 & 12,6 & 1225,0 \\
+Distribué 2-Serveurs (\texttt{uy1-learning-dist}) & 10/10 & 846,3 & 620,4 & 1785,6 \\
+Hybride Cloud+DB (\texttt{uy1-learning-hybrid}) & 10/10 & 1036,5 & 688,7 & 1396,9 \\
+Kubernetes \texttt{k3s} (\texttt{uy1-learning}) & 10/10 & 1093,6 & 588,8 & 2155,7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=13cm,
+    height=5.8cm,
+    ylabel={Latence moyenne (ms)},
+    symbolic x coords={Monolithe Local, Microservices Local, Distribue 2-Srv, Hybride Cloud+DB, Kubernetes k3s},
+    xtick=data,
+    x tick label style={rotate=15, anchor=east, font=\footnotesize},
+    ymin=0, ymax=1300,
+    nodes near coords,
+    bar width=22pt,
+    grid=major
+]
+\addplot[fill=ocean!80, draw=oceandark] coordinates {
+    (Monolithe Local, 126.9)
+    (Microservices Local, 140.5)
+    (Distribue 2-Srv, 846.3)
+    (Hybride Cloud+DB, 1036.5)
+    (Kubernetes k3s, 1093.6)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Comparaison des latences HTTP moyennes mesurées sur les cinq architectures.}
+\end{figure}
+
+\section{Exploitation, Accès Serveurs et Dépannage}
+\begin{table}[H]
+\centering
+\caption{Récapitulatif des accès d'administration et de supervision.}
+\begin{tabularx}{\textwidth}{@{}p{3.4cm} p{3.2cm} X@{}}
+\toprule
+\textbf{Cible} & \textbf{Compte / Port} & \textbf{Commandes principales} \\
+\midrule
+Serveur 1 (\texttt{77.216.156.186}) & \texttt{tpinfo4027} (SSH :22, accès complet \texttt{sudo}, \texttt{docker}, \texttt{kubectl}) & \texttt{docker ps}, \texttt{kubectl get pods -n elearning}, \texttt{systemctl status nginx} \\
+Serveur 2 (\texttt{167.86.88.92}) & \texttt{tpinfo4027} (SSH :48127, shell restreint \texttt{rbash}) & \texttt{tp-status} (état conteneurs \texttt{tp-elearning-*} et ports \texttt{47811--47813}), \texttt{tp-logs} \\
+\bottomrule
+\end{tabularx}
+\end{table}
