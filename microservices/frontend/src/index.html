@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>E-Learning Platform — UY1 Microservices</title>
+  <title>E-Learning UY1 — Architecture Hybride Cloud + DB Souveraine</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -86,17 +86,17 @@
 
   <!-- HERO HOME SECTION -->
   <section x-show="tab==='home'" class="relative flex-1 flex flex-col">
-    <div class="relative py-24 lg:py-32 flex items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-ocean-900 to-slate-900 text-white">
-      <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-ocean-500/20 rounded-full blur-3xl"></div>
-      <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-sunset-500/20 rounded-full blur-3xl"></div>
+    <div class="relative py-24 lg:py-28 flex items-center justify-center overflow-hidden bg-gradient-to-br from-stone-950 via-amber-950 to-orange-900 text-white">
+      <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-amber-500/25 rounded-full blur-3xl"></div>
+      <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-orange-500/20 rounded-full blur-3xl"></div>
 
       <div class="max-w-5xl mx-auto px-4 text-center relative z-10">
-        <div class="inline-flex items-center gap-2 px-4 py-2 glass-dark rounded-full mb-8">
+        <div class="inline-flex items-center gap-2 px-4 py-2 glass-dark rounded-full mb-8 border border-amber-400/30">
           <span class="relative flex h-2.5 w-2.5">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400"></span>
           </span>
-          <span class="text-white font-medium text-xs font-mono">100% Gratuit • Architecture Microservices</span>
+          <span class="text-amber-100 font-medium text-xs font-mono">DÉPLOIEMENT HYBRIDE • CALCUL CLOUD + BASE DE DONNÉES SOUVERAINE</span>
         </div>
 
         <h1 class="text-5xl sm:text-7xl font-black mb-6 leading-tight">
@@ -145,6 +145,34 @@
           <div class="text-3xl font-black text-slate-900" x-text="stats.comments"></div>
           <div class="text-xs text-slate-500 font-medium">Commentaires</div>
         </div>
+      </div>
+    </div>
+
+    <!-- Live Hybrid Architecture Panel -->
+    <div class="max-w-6xl w-full mx-auto px-4 mb-10">
+      <div class="bg-gradient-to-r from-stone-900 to-amber-950 text-white rounded-2xl p-6 border border-amber-500/30 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-amber-400">Souveraineté &amp; Découplage Données</span>
+            <h3 class="text-lg font-bold">Topologie Hybride : Calcul Cloud (77.216.156.186:8088) ↔ DB Souveraine (167.86.88.92:47811)</h3>
+          </div>
+          <button @click="testArchitecture()" :disabled="lbTesting" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs rounded-xl transition">
+            <i class="fas fa-shield-alt mr-1.5"></i><span x-text="lbTesting ? 'Mesure latence...' : 'Mesurer le flux Cloud ↔ DB distante'"></span>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+          <div class="bg-white/10 rounded-xl p-3 border border-white/10"><span class="text-amber-300 font-bold">Plan Applicatif Cloud (77.216.156.186)</span><br/>Gateway (:8088) • Frontend SPA • Microservices Stateless • Cache Redis</div>
+          <div class="bg-white/10 rounded-xl p-3 border border-white/10"><span class="text-orange-300 font-bold">Plan Données Souverain (167.86.88.92:47811)</span><br/>PostgreSQL 16 (auth_db, course_db, community_db) via HYBRID_DB_HOST</div>
+        </div>
+        <template x-if="lbResults.length > 0">
+          <div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2 text-xs font-mono">
+            <template x-for="r in lbResults" :key="r.req">
+              <div class="bg-stone-950/70 px-3 py-2 rounded-lg border border-amber-500/30">
+                Req #<span x-text="r.req"></span> → <span class="text-amber-300" x-text="r.node"></span> (<span x-text="r.ms"></span>ms)
+              </div>
+            </template>
+          </div>
+        </template>
       </div>
     </div>
 
