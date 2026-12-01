@@ -5,7 +5,7 @@
 \usepackage[french]{babel}
 \usepackage{lmodern}
 \usepackage{geometry}
-\geometry{margin=2.2cm}
+\geometry{margin=2.1cm}
 
 \usepackage{graphicx}
 \usepackage{float}
@@ -29,8 +29,8 @@
     linkcolor=ocean,
     citecolor=sunset,
     urlcolor=ocean,
-    pdftitle={Étude de Cas Complète : Déploiement Microservices E-Learning UY1},
-    pdfauthor={Équipe Master 1 INFO4027 — Université de Yaoundé I}
+    pdftitle={Dossier Technique Complet : Architecture Microservices et Déploiements E-Learning UY1},
+    pdfauthor={Université de Yaoundé I - Département d'Informatique}
 }
 
 \lstset{
@@ -47,13 +47,13 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\textit{Étude de Cas Technique : Plateforme E-Learning UY1 (INFO4027)}}
+\fancyhead[L]{\small\textit{Dossier Technique Complet : Plateforme E-Learning (INFO4027)}}
 \fancyhead[R]{\small\textcolor{ocean}{\thepage}}
 \renewcommand{\headrulewidth}{0.4pt}
 
 \begin{document}
 
-% ==================== EN-TETE ====================
+% ==================== PAGE DE GARDE ====================
 \begin{titlepage}
     \centering
     \vspace*{0.8cm}
@@ -62,23 +62,24 @@
     {\small\textcolor{ocean}{\textbf{Master 1 Informatique, UE INFO4027}}}\\[1.6cm]
 
     \rule{\linewidth}{1.5pt}\\[0.5cm]
-    {\Huge\bfseries\color{oceandark} ÉTUDE DE CAS COMPLÈTE}\\[0.3cm]
-    {\Large\color{ocean} Refactorisation d'un Monolithe Django en Microservices avec API REST et Frontend Découplé : Déploiement Local, Migration, Hybride, Distribué et Kubernetes}\\[0.4cm]
+    {\Huge\bfseries\color{oceandark} DOSSIER TECHNIQUE COMPLET}\\[0.3cm]
+    {\Large\color{ocean} Architecture Microservices, API REST et Frontend Découplé : Déploiement Local, Migration de Données, Architecture Hybride, Distribuée, Kubernetes et CI/CD}\\[0.4cm]
     \rule{\linewidth}{1.5pt}\\[1.4cm]
 
     \begin{flushleft}
-    \textbf{Auteurs :}
+    \textbf{Dépôt GitHub (4 branches actives) :} \url{https://github.com/neussi/TP-INFO4027-elearning-app}\\
     \begin{itemize}
-        \item \textbf{NEUSSI NJIETCHEU Patrice Eugène} (Architecture Microservices, Serveurs, Kubernetes, CI/CD)
-        \item \textbf{DJUOMBESSY Fortune} (Application Django initiale, Modèles métiers, Validation)
+        \item \texttt{main} : Code source microservices, scripts de migration, manifestes Kubernetes, CI/CD et documentation.
+        \item \texttt{deploy/kubernetes} : Cluster \texttt{k3s} en ligne sur \url{https://uy1-learning.npe-techs.com}
+        \item \texttt{deploy/distributed} : Déploiement multi-serveurs sur \url{https://uy1-learning-dist.npe-techs.com}
+        \item \texttt{deploy/hybrid} : Architecture hybride Cloud + DB distante sur \url{https://uy1-learning-hybrid.npe-techs.com}
     \end{itemize}
     \vspace{0.4cm}
-    \textbf{Dépôt GitHub (4 branches) :} \url{https://github.com/neussi/TP-INFO4027-elearning-app}\\
+    \textbf{Infrastructure mobilisée :}
     \begin{itemize}
-        \item \texttt{main} : Code source complet, documentation, scripts de migration, CI/CD.
-        \item \texttt{deploy/kubernetes} : \url{https://uy1-learning.npe-techs.com}
-        \item \texttt{deploy/distributed} : \url{https://uy1-learning-dist.npe-techs.com}
-        \item \texttt{deploy/hybrid} : \url{https://uy1-learning-hybrid.npe-techs.com}
+        \item \textbf{Serveur 1 (Dédié Cloud) :} \texttt{77.216.156.186} (8 Go RAM, 96 Go SSD, Ubuntu 24.04)
+        \item \textbf{Serveur 2 (Production partagée, isolé) :} \texttt{167.86.88.92} (Ports isolés \texttt{47811--47813})
+        \item \textbf{Proxy DNS / TLS :} Cloudflare Full SSL + Nginx Reverse Proxy sur Serveur 1
     \end{itemize}
     \end{flushleft}
 
@@ -90,72 +91,87 @@
 \newpage
 
 % ==================== SECTION 1 ====================
-\section{Contexte du Projet et Architecture Microservices}
+\section{Architecture Microservices et Séparation Frontend / Backend}
 
-L'objectif de cette étude de cas est de transformer une plateforme universitaire de gestion de cours (\textit{E-Learning} pour les niveaux L1, L2 et L3), initialement bâtie comme un monolithe Django/SQLite, en une architecture modulaire en microservices avec séparation stricte du frontend, puis de la déployer selon quatre topologies complémentaires (Locale, Hybride, Distribuée multi-serveurs et Kubernetes) accompagnées d'un protocole de migration de données sans perte et d'un pipeline CI/CD.
+L'application initiale, conçue comme un monolithe Django 4.2.6 couplé à SQLite (\texttt{db.sqlite3}), a été entièrement restructurée en une architecture modulaire composée de trois microservices FastAPI autonomes, d'un API Gateway Nginx et d'un Frontend SPA (HTML5, Tailwind CSS, Alpine.js) totalement indépendant de la couche persistance.
 
-\subsection{Découpage en Microservices et Frontend SPA}
-L'application a été découpée en trois services FastAPI autonomes dotés chacun de leur propre base PostgreSQL 16, exposés derrière un API Gateway Nginx et consommés par un Frontend SPA (HTML5, Tailwind CSS, Alpine.js) communiquant exclusivement par jetons JWT.
-
+\subsection{Diagramme d'Architecture Globale}
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{diagrams/diag_01_microservices.png}
-\caption{Architecture globale en microservices, API Gateway Nginx et Frontend SPA découplé.}
+\includegraphics[width=0.96\textwidth]{diagrams/diag_01_microservices.png}
+\caption{Architecture cible en microservices, API Gateway Nginx, Redis et Frontend SPA découplé.}
 \end{figure}
 
+\subsection{Répartition des Composants et Contrats d'API}
 \begin{table}[H]
 \centering
-\caption{Répartition des composants et ports internes.}
-\begin{tabularx}{\textwidth}{@{}p{3.5cm} p{1.4cm} p{3.8cm} X@{}}
+\caption{Services, ports internes, bases de données et responsabilités.}
+\begin{tabularx}{\textwidth}{@{}p{3.4cm} p{1.3cm} p{3.6cm} X@{}}
 \toprule
-\textbf{Composant} & \textbf{Port} & \textbf{Base / Stockage} & \textbf{Responsabilités} \\
+\textbf{Composant} & \textbf{Port} & \textbf{Stockage} & \textbf{Responsabilités techniques} \\
 \midrule
-\texttt{frontend} (Nginx) & 80 & Aucun (Stateless) & Interface SPA découplée, appels \texttt{fetch()} avec JWT. \\
-\texttt{gateway} (Nginx) & 80 / 8080 & Aucun & Routage \texttt{/api/v1/*}, Load Balancing et Failover. \\
-\texttt{auth-service} & 8001 & \texttt{auth\_db} (PG 16) & Comptes, JWT (\texttt{HS256}), compatibilité \texttt{pbkdf2\_sha256}. \\
-\texttt{course-service} & 8002 & \texttt{course\_db} + Redis 7 & Cours L1--L3, catégories, documents PDF, inscriptions. \\
-\texttt{community-service} & 8003 & \texttt{community\_db} (PG 16) & Commentaires, forum, notifications, statistiques. \\
+\texttt{frontend} (Nginx) & 80 & Aucun (Stateless) & Interface SPA découplée, appels \texttt{fetch()} avec jeton JWT Bearer. \\
+\texttt{gateway} (Nginx) & 80 / 8080 & Aucun & Point d'entrée unique, routage \texttt{/api/v1/*}, Load Balancing et Failover. \\
+\texttt{auth-service} & 8001 & \texttt{auth\_db} (PG 16) & Comptes (\texttt{ADMIN}, \texttt{TEACHER}, \texttt{STUDENT}), JWT \texttt{HS256}, compatibilité \texttt{pbkdf2\_sha256} Django et \texttt{bcrypt}. \\
+\texttt{course-service} & 8002 & \texttt{course\_db} + Redis 7 & Catégories, cours L1--L3, documents PDF/DOC/PPT, inscriptions et progression. \\
+\texttt{community-service} & 8003 & \texttt{community\_db} (PG 16) & Commentaires imbriqués, forum de discussion, notifications et statistiques. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-% ==================== SECTION 2 ====================
-\section{Cas 1 : Déploiement en Local (Monolithe et Microservices)}
+\subsection{Sécurité sans État (JWT) et Télémétrie}
+Lors de la connexion (\texttt{POST /api/v1/auth/login}), \texttt{auth-service} vérifie le mot de passe (en supportant nativement les empreintes Django migrées depuis SQLite) et délivre un jeton JWT signé (\texttt{HS256}). Les services \texttt{course-service} et \texttt{community-service} valident ce jeton localement sans appel réseau synchrone. Chaque réponse HTTP inclut les en-têtes \texttt{X-Service} et \texttt{X-Node-Name}, exploités par le frontend pour afficher le nœud serveur ayant traité la requête.
 
-Le déploiement local permet de valider l'application sur le poste de travail avant toute mise en production :
+% ==================== SECTION 2 ====================
+\section{Scénario 1 : Déploiement en Local (Monolithe et Microservices)}
+
+Deux environnements locaux reproductibles sont fournis à la racine du dépôt :
 \begin{enumerate}
-    \item \textbf{Baseline Monolithique (\texttt{Dockerfile}) :} Django 4.2.6 et SQLite (\texttt{db.sqlite3}) sur \texttt{http://localhost:8000}.
-    \item \textbf{Pile Microservices (\texttt{docker-compose.local.yml}) :} 7 conteneurs (\texttt{postgres} sur \texttt{:5440}, \texttt{redis}, \texttt{auth-service}, \texttt{course-service}, \texttt{community-service}, \texttt{frontend}, \texttt{gateway} sur \texttt{:8080}).
+    \item \textbf{Monolithe Django (\texttt{Dockerfile}) :} Image \texttt{python:3.11-slim} exécutant Django + SQLite monté en volume sur \texttt{http://localhost:8000}.
+    \item \textbf{Pile Microservices Locale (\texttt{docker-compose.local.yml}) :} Orchestration de 7 conteneurs (\texttt{postgres} sur \texttt{:5440}, \texttt{redis}, \texttt{auth-service}, \texttt{course-service}, \texttt{community-service}, \texttt{frontend}, \texttt{gateway} sur \texttt{:8080}).
 \end{enumerate}
 
 \begin{lstlisting}[language=bash]
+# Lancement de la pile microservices locale
 docker compose -f docker-compose.local.yml up -d --build
+docker compose -f docker-compose.local.yml ps
 curl -s http://localhost:8080/gateway-health
 \end{lstlisting}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.88\textwidth]{images/01_monolith_local.png}
-\caption{Capture de la plateforme monolithique Django initiale en local (\texttt{http://localhost:8000}).}
+\caption{Interface monolithique Django initiale en local (\texttt{http://localhost:8000}).}
 \end{figure}
 
 % ==================== SECTION 3 ====================
-\section{Cas 2 : Migration des Données (SQLite vers PostgreSQL)}
+\section{Scénario 2 : Migration des Données (SQLite vers PostgreSQL)}
 
-Le script \texttt{microservices/migration/migrate\_sqlite\_to\_postgres.py} extrait les données historiques de \texttt{db.sqlite3}, les insère de manière idempotente dans les trois bases PostgreSQL cibles, réinitialise les séquences (\texttt{setval}) et vérifie l'égalité stricte des compteurs.
+Le script \texttt{microservices/migration/migrate\_sqlite\_to\_postgres.py} extrait l'intégralité des données du monolithe (\texttt{db.sqlite3}), les répartit dans les trois bases PostgreSQL initialisées par \texttt{init-dbs.sql} (\texttt{auth\_db}, \texttt{course\_db}, \texttt{community\_db}), réinitialise les séquences (\texttt{setval}) et vérifie l'égalité exacte du nombre de lignes.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{diagrams/diag_02_migration.png}
-\caption{Workflow automatisé de migration des données du monolithe vers les bases microservices.}
+\includegraphics[width=0.96\textwidth]{diagrams/diag_02_migration.png}
+\caption{Workflow automatisé de migration des données vers les trois bases microservices.}
 \end{figure}
+
+\begin{lstlisting}[language=bash]
+docker run --rm --network projet_elearning_docker_default \
+  -v "$(pwd)/db.sqlite3:/data/db.sqlite3:ro" \
+  -v "$(pwd)/microservices/migration:/mig:ro" \
+  -e SQLITE_PATH=/data/db.sqlite3 \
+  -e AUTH_DB_URL=postgresql://elearning:elearning_secret@postgres:5432/auth_db \
+  -e COURSE_DB_URL=postgresql://elearning:elearning_secret@postgres:5432/course_db \
+  -e COMMUNITY_DB_URL=postgresql://elearning:elearning_secret@postgres:5432/community_db \
+  projet_elearning_docker-auth-service python /mig/migrate_sqlite_to_postgres.py
+\end{lstlisting}
 
 \begin{table}[H]
 \centering
-\caption{Résultats de vérification post-migration (100\% d'intégrité).}
+\caption{Audit de vérification post-migration (100\% d'intégrité).}
 \begin{tabular}{@{}l l c c@{}}
 \toprule
-\textbf{Table source (SQLite)} & \textbf{Cible PostgreSQL} & \textbf{Lignes SQLite} & \textbf{Lignes PostgreSQL} \\
+\textbf{Table source (SQLite)} & \textbf{Cible PostgreSQL} & \textbf{Source} & \textbf{Cible} \\
 \midrule
 \texttt{e\_learning\_user} & \texttt{auth\_db.users} & 10 & 10 \\
 \texttt{e\_learning\_category} & \texttt{course\_db.categories} & 9 & 9 \\
@@ -170,64 +186,95 @@ Le script \texttt{microservices/migration/migrate\_sqlite\_to\_postgres.py} extr
 \end{table}
 
 % ==================== SECTION 4 ====================
-\section{Cas 3 : Déploiement Hybride (Cloud + Base Souveraine)}
+\section{Scénario 3 : Déploiement Hybride (Cloud + Base Souveraine)}
 
-La branche \texttt{deploy/hybrid} (\url{https://uy1-learning-hybrid.npe-techs.com}) illustre le compromis entre accessibilité Cloud et souveraineté des données : les services \textit{stateless} et le cache Redis tournent sur le Serveur 1 (\texttt{77.216.156.186:8088}), tandis que les données résident sur le SGBD distant (\texttt{167.86.88.92:47811}) via la variable \texttt{HYBRID\_DB\_HOST}.
+La branche \texttt{deploy/hybrid} (\url{https://uy1-learning-hybrid.npe-techs.com}) sépare l'exécution applicative (Serveur 1, \texttt{77.216.156.186:8088}) de la couche de données souveraine (Serveur distant, \texttt{167.86.88.92:47811}) via les variables \texttt{HYBRID\_DB\_HOST} et \texttt{HYBRID\_DB\_PORT} définies dans \texttt{docker-compose.hybrid.yml}.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{diagrams/diag_03_hybrid.png}
-\caption{Architecture du déploiement hybride entre le nœud Cloud et la base distante.}
+\includegraphics[width=0.96\textwidth]{diagrams/diag_03_hybrid.png}
+\caption{Architecture du déploiement hybride entre le plan applicatif Cloud et la base distante.}
 \end{figure}
+
+\begin{lstlisting}[language=bash]
+HYBRID_DB_HOST=167.86.88.92 HYBRID_DB_PORT=47811 \
+  docker compose -p elearning-hybrid -f docker-compose.hybrid.yml up -d --build
+\end{lstlisting}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.88\textwidth]{images/04_microservices_hybrid.png}
-\caption{Interface dédiée de l'environnement Hybride (\texttt{https://uy1-learning-hybrid.npe-techs.com}).}
+\caption{Interface dédiée de la branche \texttt{deploy/hybrid} (\url{https://uy1-learning-hybrid.npe-techs.com}).}
 \end{figure}
 
 % ==================== SECTION 5 ====================
-\section{Cas 4 : Déploiement Distribué Multi-Serveurs}
+\section{Scénario 4 : Déploiement Distribué Multi-Serveurs}
 
-La branche \texttt{deploy/distributed} (\url{https://uy1-learning-dist.npe-techs.com}) répartit la charge entre deux serveurs physiques distincts. Le Serveur 2 (\texttt{167.86.88.92}) hébergeant déjà des applications en production, nos services ont été isolés dans \texttt{/home/patrice/tp-elearning-worker} sur les ports libres \texttt{47811} (PostgreSQL), \texttt{47812} (\texttt{course-service} Nœud 2) et \texttt{47813} (\texttt{community-service}). L'API Gateway du Serveur 1 assure un équilibrage \textit{Round-Robin} entre les deux instances de \texttt{course-service}.
+La branche \texttt{deploy/distributed} (\url{https://uy1-learning-dist.npe-techs.com}) répartit les services entre deux serveurs physiques :
+\begin{itemize}
+    \item \textbf{Serveur 1 (\texttt{77.216.156.186}) :} \texttt{docker-compose.distributed.server1.yml} exécute le Gateway Load Balancer (\texttt{127.0.0.1:8090} derrière Nginx HTTPS), \texttt{frontend}, \texttt{auth-service}, \texttt{course-service} (Nœud 1) et \texttt{redis} (\texttt{:47815}).
+    \item \textbf{Serveur 2 (\texttt{167.86.88.92}) :} Serveur de production partagé, isolé dans \texttt{/home/patrice/tp-elearning-worker} via \texttt{docker-compose.distributed.server2.yml} sur les ports dédiés \texttt{47811} (PostgreSQL), \texttt{47812} (\texttt{course-service} Nœud 2) et \texttt{47813} (\texttt{community-service}).
+\end{itemize}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{diagrams/diag_04_distributed.png}
-\caption{Topologie distribuée sur deux serveurs avec isolation stricte des ports sur le Serveur 2.}
+\includegraphics[width=0.96\textwidth]{diagrams/diag_04_distributed.png}
+\caption{Topologie distribuée sur deux serveurs avec répartition Round-Robin et ports isolés.}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.88\textwidth]{images/03_microservices_dist.png}
-\caption{Interface dédiée du déploiement Distribué (\texttt{https://uy1-learning-dist.npe-techs.com}).}
+\caption{Interface dédiée de la branche \texttt{deploy/distributed} (\url{https://uy1-learning-dist.npe-techs.com}).}
 \end{figure}
 
 % ==================== SECTION 6 ====================
-\section{Cas 5 : Orchestration Kubernetes (\texttt{k3s}) et CI/CD GitHub Actions}
+\section{Scénario 5 : Orchestration Kubernetes (\texttt{k3s}) et CI/CD GitHub Actions}
 
-La branche \texttt{deploy/kubernetes} (\url{https://uy1-learning.npe-techs.com}) déploie l'application sur un cluster \texttt{k3s v1.37.2+k3s1} (Serveur 1, NodePort \texttt{30080}) avec 2 réplicas par microservice, des sondes \texttt{readinessProbe} sur \texttt{/health} et un volume persistant \texttt{PVC (2Gi)} pour PostgreSQL. Le workflow \texttt{.github/workflows/ci-cd.yml} automatise la validation Python, le build des 5 images vers \texttt{ghcr.io} et le déploiement SSH.
+La branche \texttt{deploy/kubernetes} (\url{https://uy1-learning.npe-techs.com}) orchestre l'ensemble de la pile sur \texttt{k3s v1.37.2+k3s1} (manifestes dans \texttt{microservices/k8s/}) :
+\begin{itemize}
+    \item Namespace dédié \texttt{elearning}, \texttt{Secret} (\texttt{JWT\_SECRET}, identifiants DB) et \texttt{ConfigMap} (\texttt{init-dbs.sql}).
+    \item \textbf{2 réplicas} pour \texttt{auth-service}, \texttt{course-service}, \texttt{community-service} et \texttt{frontend}, avec sondes \texttt{readinessProbe} sur \texttt{/health}.
+    \item Persistance PostgreSQL via \texttt{PersistentVolumeClaim (2Gi)} et exposition via \texttt{NodePort 30080} derrière Nginx HTTPS.
+    \item \textbf{CI/CD (\texttt{.github/workflows/ci-cd.yml}) :} Lint/test FastAPI, build et push des 5 images vers \texttt{ghcr.io}, et déploiement SSH conditionnel (\texttt{vars.ENABLE\_CD == 'true'}).
+\end{itemize}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\textwidth]{diagrams/diag_05_kubernetes_cicd.png}
-\caption{Architecture du cluster Kubernetes \texttt{k3s} et chaîne CI/CD GitHub Actions.}
+\caption{Architecture Kubernetes \texttt{k3s} et pipeline d'intégration continue GitHub Actions.}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.88\textwidth]{images/02_microservices_k8s.png}
-\caption{Interface dédiée du cluster Kubernetes (\texttt{https://uy1-learning.npe-techs.com}).}
+\caption{Interface dédiée de la branche \texttt{deploy/kubernetes} (\url{https://uy1-learning.npe-techs.com}).}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.88\textwidth]{images/05_swagger_auth.png}
-\caption{Documentation interactive OpenAPI/Swagger du microservice \texttt{auth-service}.}
+\caption{Documentation OpenAPI/Swagger du microservice \texttt{auth-service}.}
 \end{figure}
 
 % ==================== SECTION 7 ====================
-\section{Synthèse Expérimentale et Performances Mesurées}
+\section{Synthèse Technique des Performances Mesurées}
+
+\begin{table}[H]
+\centering
+\caption{Latences HTTP mesurées (10 requêtes par cible).}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+\textbf{Architecture} & \textbf{Succès} & \textbf{Moyenne (ms)} & \textbf{Min (ms)} & \textbf{Max (ms)} \\
+\midrule
+Monolithe Local (Django :8000) & 10/10 & 126,9 & 54,0 & 548,8 \\
+Microservices Local (Gateway :8080) & 10/10 & 140,5 & 12,6 & 1225,0 \\
+Distribué 2-Serveurs (\texttt{uy1-learning-dist}) & 10/10 & 846,3 & 620,4 & 1785,6 \\
+Hybride Cloud+DB (\texttt{uy1-learning-hybrid}) & 10/10 & 1036,5 & 688,7 & 1396,9 \\
+Kubernetes \texttt{k3s} (\texttt{uy1-learning}) & 10/10 & 1093,6 & 588,8 & 2155,7 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[H]
 \centering
@@ -235,7 +282,7 @@ La branche \texttt{deploy/kubernetes} (\url{https://uy1-learning.npe-techs.com})
 \begin{axis}[
     ybar,
     width=13cm,
-    height=6cm,
+    height=5.8cm,
     ylabel={Latence moyenne (ms)},
     symbolic x coords={Monolithe Local, Microservices Local, Distribue 2-Srv, Hybride Cloud+DB, Kubernetes k3s},
     xtick=data,
@@ -254,10 +301,7 @@ La branche \texttt{deploy/kubernetes} (\url{https://uy1-learning.npe-techs.com})
 };
 \end{axis}
 \end{tikzpicture}
-\caption{Comparaison des latences HTTP moyennes mesurées (10 requêtes par environnement).}
+\caption{Comparaison des latences HTTP moyennes mesurées sur les cinq architectures.}
 \end{figure}
-
-\section*{Conclusion}
-Cette étude de cas démontre la faisabilité complète d'une migration d'un monolithe académique vers des microservices découplés, déployés et exploités en conditions réelles sur deux serveurs distincts à travers trois sous-domaines HTTPS dédiés et trois branches Git indépendantes.
 
 \end{document}
