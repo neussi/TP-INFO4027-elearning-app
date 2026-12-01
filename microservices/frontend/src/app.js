@@ -14,6 +14,8 @@ function elearningApp() {
     token: localStorage.getItem('token') || '',
     nodeInfo: { service: '-', node: '-' },
     stats: { courses: 0, comments: 0, topics: 0, enrollments: 0 },
+    lbResults: [],
+    lbTesting: false,
 
     filters: { level: '', category_id: '', search: '' },
     toast: { show: false, message: '', type: 'info' },
@@ -288,6 +290,28 @@ function elearningApp() {
       try {
         this.users = await this.api('/api/v1/users');
       } catch {}
+    },
+
+    async testArchitecture() {
+      this.lbTesting = true;
+      this.lbResults = [];
+      for (let i = 1; i <= 4; i++) {
+        const t0 = performance.now();
+        try {
+          const res = await fetch('/api/v1/courses?t=' + Date.now() + i);
+          const ms = Math.round(performance.now() - t0);
+          this.lbResults.push({
+            req: i,
+            node: res.headers.get('X-Node-Name') || 'unknown',
+            service: res.headers.get('X-Service') || 'course-service',
+            status: res.status,
+            ms,
+          });
+        } catch (e) {
+          this.lbResults.push({ req: i, node: 'error', service: '-', status: 500, ms: 0 });
+        }
+      }
+      this.lbTesting = false;
     },
   };
 }
