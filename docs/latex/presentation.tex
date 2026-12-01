@@ -24,10 +24,10 @@
 \setbeamercolor{frametitle}{bg=oceandark,fg=white}
 \setbeamercolor{title}{bg=oceandark,fg=white}
 
-\title[Déploiement Web — TP INFO4027]{Déploiement d'Applications Web : Du Monolithe aux Microservices Distribués et Kubernetes}
+\title[Déploiement Web : TP INFO4027]{Déploiement d'Applications Web : Du Monolithe aux Microservices Distribués et Kubernetes}
 \subtitle{Étude de cas : Plateforme E-Learning UY1 (Local, Migration, Hybride, Distribué, K8s, CI/CD)}
 \author[Équipe INFO4027]{NEUSSI NJIETCHEU Patrice Eugène \and DJUOMBESSY Fortune}
-\institute[UY1 — Informatique]{Université de Yaoundé I — Département d'Informatique}
+\institute[UY1 : Informatique]{Université de Yaoundé I : Département d'Informatique}
 \date{Décembre 2026}
 
 \begin{document}
@@ -77,10 +77,10 @@
 \end{frame}
 
 % Slide 5
-\section{Architecture Microservices & Frontend Séparé}
+\section{Architecture Microservices \& Frontend Séparé}
 \begin{frame}{Architecture Cible : 3 Microservices + Gateway + SPA}
     \begin{itemize}
-        \item \textbf{Frontend SPA (\texttt{Nginx}) :} HTML5 / Tailwind CSS / Alpine.js — 100\% découplé, appels \texttt{fetch()} avec JWT.
+        \item \textbf{Frontend SPA (\texttt{Nginx}) :} HTML5 / Tailwind CSS / Alpine.js : 100\% découplé, appels \texttt{fetch()} avec JWT.
         \item \textbf{API Gateway (\texttt{Nginx}) :} Point d'entrée unique, routage \texttt{/api/v1/*}, Load Balancing \& Failover.
         \item \textbf{3 Microservices FastAPI indépendants :}
         \begin{itemize}
@@ -161,13 +161,13 @@
 \begin{frame}{Scénario 4 : Déploiement Distribué sur 2 Serveurs}
     \begin{itemize}
         \item \textbf{Serveur 1 (\texttt{77.216.156.186}) :} Nginx HTTPS + Gateway (:8090), Frontend, \texttt{auth-service}, \texttt{course-service} (Nœud 1), Redis (:47815).
-        \item \textbf{Serveur 2 (\texttt{167.86.88.92}) — Isolé :} Audit préalable des 20+ conteneurs en production ; déploiement sécurisé sur ports dédiés \texttt{47811} (PostgreSQL), \texttt{47812} (\texttt{course-service} Nœud 2), \texttt{47813} (\texttt{community-service}).
+        \item \textbf{Serveur 2 (\texttt{167.86.88.92}) : Isolé :} Audit préalable des 20+ conteneurs en production ; déploiement sécurisé sur ports dédiés \texttt{47811} (PostgreSQL), \texttt{47812} (\texttt{course-service} Nœud 2), \texttt{47813} (\texttt{community-service}).
         \item \textbf{Preuve en direct :} Alternance \textit{Round-Robin} sur \texttt{X-Node-Name} entre \texttt{srv1-77.216.156.186} et \texttt{srv2-167.86.88.92}.
     \end{itemize}
 \end{frame}
 
 % Slide 11
-\begin{frame}{Capture — Déploiement Distribué (\texttt{uy1-learning-dist.npe-techs.com})}
+\begin{frame}{Capture : Déploiement Distribué (\texttt{uy1-learning-dist.npe-techs.com})}
     \begin{center}
         \includegraphics[width=0.78\textwidth]{images/03_microservices_dist.png}
     \end{center}
@@ -201,7 +201,7 @@
 \end{frame}
 
 % Slide 14
-\section{Résultats & Comparaison}
+\section{Résultats \& Comparaison}
 \begin{frame}{Benchmark Réel : Latences Moyennes Mesurées (10 requêtes/cible)}
     \begin{center}
     \begin{tikzpicture}
@@ -258,7 +258,7 @@
     \end{itemize}
     \vspace{0.5cm}
     \centering
-    {\Large\bfseries\color{ocean} Merci pour votre attention — Place aux questions !}
+    {\Large\bfseries\color{ocean} Merci pour votre attention : Place aux questions !}
 \end{frame}
 
 \end{document}

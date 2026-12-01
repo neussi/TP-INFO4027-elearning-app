@@ -74,11 +74,10 @@ jobs:
 
   deploy-production:
     needs: build-and-push-images
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.ENABLE_CD == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Deploy via SSH to Server 1 (77.216.156.186)
-        if: ${{ secrets.SSH_PRIVATE_KEY != '' }}
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SERVER1_HOST }}

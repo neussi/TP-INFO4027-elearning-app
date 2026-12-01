@@ -7,7 +7,7 @@ Pour répondre de manière rigoureuse aux exigences de l'UE INFO4027, l'applicat
 \centering
 \caption{Ressources matérielles et réseau mobilisées pour l'expérimentation.}
 \label{tab:infra}
-\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\begin{tabularx}{\textwidth}{@{}p{2.4cm} p{2.6cm} p{3.5cm} X@{}}
 \toprule
 \textbf{Nœud} & \textbf{Adresse / Hôte} & \textbf{Capacité} & \textbf{Rôle dans les scénarios} \\
 \midrule
@@ -57,7 +57,8 @@ Notre script \texttt{microservices/migration/migrate\_sqlite\_to\_postgres.py} p
 \end{tabular}
 \end{table}
 
-\section{Scénario 3 : Déploiement Hybride (\texttt{uy1-learning-hybrid.npe-techs.com})}
+\section{Scénario 3 : Déploiement Hybride}
+Plateforme accessible sur \url{https://uy1-learning-hybrid.npe-techs.com}.
 Dans un contexte universitaire réel, la direction des systèmes d'information impose fréquemment que les données académiques sensibles demeurent hébergées sur un serveur interne ou souverain, tout en exposant le portail web via le Cloud public pour absorber le trafic étudiant.
 
 Le fichier \texttt{docker-compose.hybrid.yml} matérialise cette topologie :
@@ -66,36 +67,39 @@ Le fichier \texttt{docker-compose.hybrid.yml} matérialise cette topologie :
     \item \textbf{Plan données distant (\texttt{167.86.88.92:47811}) :} Héberge les bases PostgreSQL ciblées via la variable \texttt{HYBRID\_DB\_HOST}.
 \end{itemize}
 
-\section{Scénario 4 : Déploiement Distribué Multi-Serveurs (\texttt{uy1-learning-dist.npe-techs.com})}
+\section{Scénario 4 : Déploiement Distribué Multi-Serveurs}
+Plateforme accessible sur \url{https://uy1-learning-dist.npe-techs.com}.
 Afin d'éliminer le point de défaillance unique (\textit{SPOF}) sur la couche applicative et de répartir la charge entre deux machines physiques distinctes, nous avons déployé une topologie distribuée entre le Serveur 1 et le Serveur 2 (Figure~\ref{fig:distributed_arch}).
 
 \textbf{Contrainte critique de sécurité sur le Serveur 2 :} Un audit préalable (\texttt{ss -tulpn} et \texttt{docker ps}) a révélé que le Serveur 2 (\texttt{167.86.88.92}) héberge déjà plus de vingt conteneurs de production ainsi que les ports standards (\texttt{80}, \texttt{443}, \texttt{5432}, \texttt{6443}). Pour garantir une isolation absolue sans perturber la production existante, notre nœud worker a été déployé dans un répertoire dédié (\texttt{/home/patrice/tp-elearning-worker}) sur une plage de ports non standards et vérifiée libre : \texttt{47811} (PostgreSQL), \texttt{47812} (\texttt{course-service} Nœud 2) et \texttt{47813} (\texttt{community-service}).
 
 \begin{figure}[H]
 \centering
+\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-    node distance=0.8cm,
     srv/.style={rectangle, rounded corners=6pt, draw=ocean, thick, fill=ocean!4, inner sep=10pt},
     comp/.style={rectangle, rounded corners=3pt, draw=oceandark, fill=white, font=\scriptsize, align=center, inner sep=5pt}
 ]
-    \node[srv, minimum width=6.2cm, minimum height=4.2cm] (s1) {};
-    \node[above=0.05cm of s1.north, font=\footnotesize\bfseries, color=ocean] {Serveur 1 : 77.216.156.186};
-    \node[comp] (nginx1) at ($(s1.north)+(0,-0.8)$) {\textbf{Nginx Host HTTPS (:443)} + \textbf{Gateway (:8090)}\\Load Balancer Round-Robin};
-    \node[comp] (fe1) at ($(s1.center)+(-1.5,-0.2)$) {Frontend SPA\\Auth Service};
-    \node[comp] (c1) at ($(s1.center)+(1.5,-0.2)$) {Course Service\\(\texttt{srv1-77.216.156.186})};
-    \node[comp] (red1) at ($(s1.south)+(0,0.6)$) {Redis (:47815)};
+    \node[srv, minimum width=6.6cm, minimum height=5.0cm] (s1) at (-4.3, 0) {};
+    \node[font=\footnotesize\bfseries, color=ocean] at (-4.3, 2.8) {Serveur 1 : 77.216.156.186};
+    \node[comp, minimum width=5.8cm] (nginx1) at (-4.3, 1.65) {\textbf{Nginx Host HTTPS (:443)} + \textbf{Gateway (:8090)}\\Load Balancer Round-Robin};
+    \node[comp, minimum width=2.6cm] (fe1) at (-5.7, 0.15) {Frontend SPA\\Auth Service};
+    \node[comp, minimum width=2.8cm] (c1) at (-2.7, 0.15) {Course Service\\(\texttt{srv1-77.216.156.186})};
+    \node[comp, minimum width=5.8cm] (red1) at (-4.3, -1.55) {Redis (:47815)};
 
-    \node[srv, right=1.8cm of s1, minimum width=6.2cm, minimum height=4.2cm, draw=sunset, fill=sunset!4] (s2) {};
-    \node[above=0.05cm of s2.north, font=\footnotesize\bfseries, color=sunset] {Serveur 2 (Isolé) : 167.86.88.92};
-    \node[comp] (c2) at ($(s2.north)+(0,-0.9)$) {Course Service Nœud 2 (:47812)\\(\texttt{srv2-167.86.88.92})};
-    \node[comp] (comm2) at ($(s2.center)+(0,-0.1)$) {Community Service (:47813)};
-    \node[comp] (pg2) at ($(s2.south)+(0,0.6)$) {PostgreSQL 16 (:47811)\\(\texttt{auth\_db}, \texttt{course\_db}, \texttt{community\_db})};
+    \node[srv, minimum width=6.6cm, minimum height=5.0cm, draw=sunset, fill=sunset!4] (s2) at (4.3, 0) {};
+    \node[font=\footnotesize\bfseries, color=sunset] at (4.3, 2.8) {Serveur 2 (Isolé) : 167.86.88.92};
+    \node[comp, minimum width=5.8cm] (c2) at (4.3, 1.65) {Course Service Nœud 2 (:47812)\\(\texttt{srv2-167.86.88.92})};
+    \node[comp, minimum width=5.8cm] (comm2) at (4.3, 0.15) {Community Service (:47813)};
+    \node[comp, minimum width=5.8cm] (pg2) at (4.3, -1.55) {PostgreSQL 16 (:47811)\\(\texttt{auth\_db}, \texttt{course\_db}, \texttt{community\_db})};
 
     \draw[-{Stealth}, thick, ocean] (nginx1.east) -- node[above, font=\scriptsize] {50\% trafic} (c2.west);
     \draw[-{Stealth}, thick, ocean] (nginx1.south) -- (c1.north);
-    \draw[-{Stealth}, thick, sunset] (nginx1.east) |- (comm2.west);
-    \draw[-{Stealth}, dashed] (c1.south) |- (pg2.west);
-\end{tikzpicture}
+    \draw[-{Stealth}, thick, ocean] (nginx1.south -| fe1.north) -- (fe1.north);
+    \draw[-{Stealth}, thick, sunset] (nginx1.east) -- ++(0.6,0) |- (comm2.west);
+    \draw[-{Stealth}, dashed] (c1.south) -- ++(0,-0.45) -| ($(pg2.west)+(-0.35,0)$) -- (pg2.west);
+\end{tikzpicture}%
+}
 \caption{Topologie distribuée opérationnelle sur deux serveurs avec isolation des ports sur le Serveur 2.}
 \label{fig:distributed_arch}
 \end{figure}

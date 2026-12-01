@@ -20,35 +20,37 @@ Conformément aux patrons de conception décrits par Newman~\cite{newman2021} et
 
 \begin{figure}[H]
 \centering
+\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-    node distance=0.9cm and 0.6cm,
     box/.style={rectangle, rounded corners=4pt, draw=oceandark, fill=white, thick, align=center, inner sep=6pt, font=\footnotesize},
-    svc/.style={rectangle, rounded corners=4pt, draw=ocean, fill=ocean!10, thick, align=center, inner sep=7pt, font=\footnotesize},
-    db/.style={cylinder, shape border rotate=90, draw=sunset, fill=sunset!10, thick, aspect=0.25, align=center, inner sep=5pt, font=\scriptsize}
+    svc/.style={rectangle, rounded corners=4pt, draw=ocean, fill=ocean!10, thick, align=center, text width=3.2cm, minimum height=1.45cm, font=\scriptsize},
+    db/.style={cylinder, shape border rotate=90, draw=sunset, fill=sunset!10, thick, aspect=0.25, align=center, minimum width=2.4cm, inner sep=5pt, font=\scriptsize}
 ]
-    \node[box, fill=slate!10] (client) {\textbf{Navigateur Client}\\HTML5 / Tailwind / Alpine.js};
-    \node[box, below=0.8cm of client, fill=oceandark, text=white, minimum width=10cm] (gw) {\textbf{API Gateway (Nginx)} — Port 80 / 443\\Routage \texttt{/api/v1/*}, Load Balancing \textit{Round-Robin}, Failover};
+    \node[box, fill=slate!10, minimum width=5.6cm] (client) at (0, 5.4) {\textbf{Navigateur Client}\\HTML5 / Tailwind CSS / Alpine.js};
+    \node[box, fill=oceandark, text=white, minimum width=16.2cm] (gw) at (0, 3.6) {\textbf{API Gateway (Nginx)} : Port 80 / 443\\Routage \texttt{/api/v1/*}, Load Balancing \textit{Round-Robin}, Failover};
 
-    \node[svc, below left=1.2cm and 1.8cm of gw] (fe) {\textbf{Frontend SPA}\\Nginx Statique\\(\texttt{index.html}, \texttt{app.js})};
-    \node[svc, below left=1.2cm and -0.4cm of gw] (auth) {\textbf{auth-service}\\FastAPI :8001\\JWT + PBKDF2/Bcrypt};
-    \node[svc, below right=1.2cm and -0.4cm of gw] (course) {\textbf{course-service}\\FastAPI :8002\\Cours, PDF, Inscriptions};
-    \node[svc, below right=1.2cm and 1.8cm of gw] (comm) {\textbf{community-service}\\FastAPI :8003\\Commentaires, Forum, Stats};
+    \node[svc] (fe) at (-6.3, 1.5) {\textbf{Frontend SPA}\\Nginx Statique\\(\texttt{index.html}, \texttt{app.js})};
+    \node[svc] (auth) at (-2.1, 1.5) {\textbf{auth-service}\\FastAPI :8001\\JWT + PBKDF2/Bcrypt};
+    \node[svc] (course) at (2.1, 1.5) {\textbf{course-service}\\FastAPI :8002\\Cours, PDF, Inscriptions};
+    \node[svc] (comm) at (6.3, 1.5) {\textbf{community-service}\\FastAPI :8003\\Commentaires, Forum, Stats};
 
-    \node[db, below=1.0cm of auth] (authdb) {\texttt{auth\_db}\\PostgreSQL 16};
-    \node[db, below=1.0cm of course] (coursedb) {\texttt{course\_db}\\PostgreSQL 16};
-    \node[db, below=1.0cm of comm] (commdb) {\texttt{community\_db}\\PostgreSQL 16};
-    \node[box, right=0.5cm of coursedb, draw=red!70!black, fill=red!5, font=\scriptsize] (redis) {\textbf{Redis 7}\\Cache};
+    \node[box, draw=red!70!black, fill=red!5, minimum width=2.4cm, font=\scriptsize] (redis) at (-6.3, -0.8) {\textbf{Redis 7}\\Cache distribué};
+    \node[db] (authdb) at (-2.1, -0.8) {\texttt{auth\_db}\\PostgreSQL 16};
+    \node[db] (coursedb) at (2.1, -0.8) {\texttt{course\_db}\\PostgreSQL 16};
+    \node[db] (commdb) at (6.3, -0.8) {\texttt{community\_db}\\PostgreSQL 16};
 
-    \draw[-{Stealth}, thick] (client) -- node[right, font=\scriptsize] {HTTPS + Bearer JWT} (gw);
-    \draw[-{Stealth}, thick] (gw) -- (fe);
-    \draw[-{Stealth}, thick] (gw) -- (auth);
-    \draw[-{Stealth}, thick] (gw) -- (course);
-    \draw[-{Stealth}, thick] (gw) -- (comm);
-    \draw[-{Stealth}, thick] (auth) -- (authdb);
-    \draw[-{Stealth}, thick] (course) -- (coursedb);
-    \draw[-{Stealth}, thick] (comm) -- (commdb);
-    \draw[-{Stealth}, dashed] (course) -- (redis);
-\end{tikzpicture}
+    \draw[-{Stealth}, thick] (client.south) -- node[right, font=\scriptsize] {HTTPS + Bearer JWT} (gw.north);
+    \draw[-{Stealth}, thick] (gw.south -| fe.north) -- (fe.north);
+    \draw[-{Stealth}, thick] (gw.south -| auth.north) -- (auth.north);
+    \draw[-{Stealth}, thick] (gw.south -| course.north) -- (course.north);
+    \draw[-{Stealth}, thick] (gw.south -| comm.north) -- (comm.north);
+
+    \draw[-{Stealth}, thick] (auth.south) -- (authdb.north);
+    \draw[-{Stealth}, thick] (course.south) -- (coursedb.north);
+    \draw[-{Stealth}, thick] (comm.south) -- (commdb.north);
+    \draw[-{Stealth}, dashed, red!70!black] (course.south) -- ++(0,-0.35) -| (redis.north);
+\end{tikzpicture}%
+}
 \caption{Architecture cible en microservices, API Gateway et Frontend SPA découplé.}
 \label{fig:microservices_arch}
 \end{figure}
@@ -60,7 +62,7 @@ Chaque microservice expose une API REST documentée automatiquement via OpenAPI/
 \centering
 \caption{Répartition des routes API REST par microservice via l'API Gateway.}
 \label{tab:api_routes}
-\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\begin{tabularx}{\textwidth}{@{}p{3.5cm} p{0.9cm} p{4.0cm} X@{}}
 \toprule
 \textbf{Service} & \textbf{Port} & \textbf{Préfixe Gateway} & \textbf{Responsabilités principales} \\
 \midrule

@@ -62,36 +62,59 @@ Kubernetes \texttt{k3s} (\texttt{uy1-learning}) & 10/10 & 1093,6 & 588,8 & 2155,
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\textwidth]{images/01_monolith_local.png}
-\caption{Flux 1 — Plateforme monolithique Django initiale déployée en local (\texttt{http://localhost:8000}).}
+\caption{Flux 1 : Plateforme monolithique Django initiale déployée en local (\texttt{http://localhost:8000}).}
 \label{fig:shot_monolith}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\textwidth]{images/02_microservices_k8s.png}
-\caption{Flux 2 — Frontend SPA découplé sur Kubernetes \texttt{k3s} (\texttt{https://uy1-learning.npe-techs.com}) affichant les données migrées (3 cours, 9 catégories, 4 inscriptions, 1 commentaire).}
+\caption{Flux 2 : Frontend SPA découplé sur Kubernetes \texttt{k3s} (\texttt{https://uy1-learning.npe-techs.com}) affichant les données migrées (3 cours, 9 catégories, 4 inscriptions, 1 commentaire).}
 \label{fig:shot_k8s}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\textwidth]{images/03_microservices_dist.png}
-\caption{Flux 3 — Déploiement distribué sur 2 serveurs (\texttt{https://uy1-learning-dist.npe-techs.com}) avec répartition \textit{Round-Robin}.}
+\caption{Flux 3 : Déploiement distribué sur 2 serveurs (\texttt{https://uy1-learning-dist.npe-techs.com}) avec répartition \textit{Round-Robin}.}
 \label{fig:shot_dist}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\textwidth]{images/04_microservices_hybrid.png}
-\caption{Flux 4 — Déploiement hybride (\texttt{https://uy1-learning-hybrid.npe-techs.com}) reliant les microservices Cloud à la base PostgreSQL distante.}
+\caption{Flux 4 : Déploiement hybride (\texttt{https://uy1-learning-hybrid.npe-techs.com}) reliant les microservices Cloud à la base PostgreSQL distante.}
 \label{fig:shot_hybrid}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\textwidth]{images/05_swagger_auth.png}
-\caption{Flux 5 — Documentation interactive OpenAPI/Swagger du microservice \texttt{auth-service} exposée via l'API Gateway.}
+\caption{Flux 5 : Documentation interactive OpenAPI/Swagger du microservice \texttt{auth-service} exposée via l'API Gateway.}
 \label{fig:shot_swagger}
+\end{figure}
+
+\subsection{Emplacements Dédiés aux Preuves Opérationnelles Complémentaires}
+Pour compléter le dossier de soutenance, les cadres ci-dessous prévoient l'insertion directe de captures d'écran additionnelles issues des terminaux d'administration ou de l'interface GitHub Actions (remplacer le bloc \texttt{\textbackslash fbox} par \texttt{\textbackslash includegraphics}) :
+
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.9\textwidth}{\centering\vspace{1.2cm}
+\textbf{[Emplacement Capture d'Écran : Terminal \texttt{docker compose ps} \& Migration SQLite $\rightarrow$ PostgreSQL]}\\[0.2cm]
+\small\textit{Exécution de \texttt{migrate\_sqlite\_to\_postgres.py} confirmant 10 utilisateurs, 9 catégories, 3 cours, 4 inscriptions et 77 activités.}
+\vspace{1.2cm}}}
+\caption{Preuve d'exécution de la migration des données et de l'état des conteneurs locaux.}
+\label{fig:placeholder_migration}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.9\textwidth}{\centering\vspace{1.2cm}
+\textbf{[Emplacement Capture d'Écran : Cluster Kubernetes \texttt{kubectl get pods -n elearning} \& Pipeline GitHub Actions]}\\[0.2cm]
+\small\textit{Affichage des Pods en état \texttt{1/1 Running} sur \texttt{k3s} et validation verte des jobs \texttt{lint-and-test} et \texttt{build-and-push-images}.}
+\vspace{1.2cm}}}
+\caption{Preuve d'orchestration Kubernetes et d'intégration continue GitHub Actions.}
+\label{fig:placeholder_k8s_cicd}
 \end{figure}
 
 \section{Synthèse Comparative Multicritère}
@@ -114,4 +137,4 @@ Complexité ops & Faible & Moyenne & Élevée & Élevée & Automatisée par Dock
 
 \chapter*{Conclusion Générale}
 \addcontentsline{toc}{chapter}{Conclusion Générale}
-Ce travail a permis de concevoir, implémenter et valider empiriquement la transformation complète d'une plateforme universitaire E-Learning monolithique vers une architecture modulaire en microservices avec API REST et frontend SPA découplé. Les cinq scénarios exigés — déploiement local, migration \textit{zero-loss} vers PostgreSQL, déploiement hybride, déploiement distribué multi-serveurs avec isolation stricte d'un serveur de production existant, et orchestration Kubernetes \texttt{k3s} sous CI/CD GitHub Actions — ont tous été déployés en conditions réelles et vérifiés sur trois sous-domaines HTTPS. Les résultats confirment qu'aucune architecture n'est universelle : le choix optimal résulte toujours d'un arbitrage maîtrisé entre latence, souveraineté des données, coût et résilience.
+Ce travail a permis de concevoir, implémenter et valider empiriquement la transformation complète d'une plateforme universitaire E-Learning monolithique vers une architecture modulaire en microservices avec API REST et frontend SPA découplé. Les cinq scénarios exigés : déploiement local, migration \textit{zero-loss} vers PostgreSQL, déploiement hybride, déploiement distribué multi-serveurs avec isolation stricte d'un serveur de production existant, et orchestration Kubernetes \texttt{k3s} sous CI/CD GitHub Actions : ont tous été déployés en conditions réelles et vérifiés sur trois sous-domaines HTTPS. Les résultats confirment qu'aucune architecture n'est universelle : le choix optimal résulte toujours d'un arbitrage maîtrisé entre latence, souveraineté des données, coût et résilience.
