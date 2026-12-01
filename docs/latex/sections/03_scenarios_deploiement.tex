@@ -1,0 +1,109 @@
+\chapter{Méthodologie de Déploiement : Les Cinq Scénarios Expérimentaux}
+
+Pour répondre de manière rigoureuse aux exigences de l'UE INFO4027, l'application a été déployée et vérifiée selon cinq scénarios progressifs, exploitant un environnement local ainsi que deux serveurs distants réels.
+
+\section{Inventaire de l'Infrastructure Matérielle}
+\begin{table}[H]
+\centering
+\caption{Ressources matérielles et réseau mobilisées pour l'expérimentation.}
+\label{tab:infra}
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+\textbf{Nœud} & \textbf{Adresse / Hôte} & \textbf{Capacité} & \textbf{Rôle dans les scénarios} \\
+\midrule
+Poste Local & \texttt{localhost} & Docker Compose v5.3.1 & Baseline monolithique (\texttt{:8000}) et pile microservices locale (\texttt{:8080}). \\
+Serveur 1 (Dédié) & \texttt{77.216.156.186} & 8 Go RAM, 96 Go SSD, Ubuntu 24.04 & Nœud principal Cloud, Reverse Proxy HTTPS Nginx, Load Balancer, Cluster \texttt{k3s}. \\
+Serveur 2 (Partagé) & \texttt{167.86.88.92} & 11 Go RAM (4,2 Go libres), Production active & Nœud worker distribué et SGBD PostgreSQL isolé sur ports dédiés \texttt{47811--47813}. \\
+DNS / TLS & Cloudflare & 3 sous-domaines \texttt{*.npe-techs.com} & Terminaison HTTPS publique vers Serveur 1. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Scénario 1 : Déploiement en Local}
+Le déploiement local constitue la référence (\textit{baseline}) permettant de valider l'isolation des composants avant toute mise en ligne :
+\begin{enumerate}
+    \item \textbf{Mode Monolithique (\texttt{Dockerfile}) :} L'image Python 3.11 exécute Django avec SQLite monté en volume sur \texttt{http://localhost:8000}.
+    \item \textbf{Mode Microservices (\texttt{docker-compose.local.yml}) :} Orchestration locale de 7 conteneurs (\texttt{postgres} sur \texttt{:5440}, \texttt{redis}, \texttt{auth-service}, \texttt{course-service}, \texttt{community-service}, \texttt{frontend}, \texttt{gateway} sur \texttt{:8080}).
+\end{enumerate}
+
+\section{Scénario 2 : Migration des Données (\textit{Zero-Loss} SQLite $\rightarrow$ PostgreSQL)}
+Le passage d'une base embarquée SQLite vers une architecture microservices nécessite de ventiler les données historiques du monolithe dans trois bases PostgreSQL distinctes (\texttt{auth\_db}, \texttt{course\_db}, \texttt{community\_db}) sans perte d'intégrité référentielle.
+
+Notre script \texttt{microservices/migration/migrate\_sqlite\_to\_postgres.py} procède en quatre phases automatisées :
+\begin{enumerate}
+    \item \textbf{Extraction} depuis \texttt{db.sqlite3} des utilisateurs, catégories, cours, documents, inscriptions, commentaires, notifications et journaux d'activité.
+    \item \textbf{Dénormalisation contrôlée} des noms d'auteurs et d'enseignants (\texttt{teacher\_name}, \texttt{author\_name}) afin d'éviter des jointures HTTP synchrones coûteuses entre \texttt{course-service} et \texttt{auth-service}.
+    \item \textbf{Insertion idempotente} (\texttt{ON CONFLICT DO NOTHING}) suivie de la réinitialisation des séquences PostgreSQL (\texttt{setval}).
+    \item \textbf{Audit post-migration :} Comparaison automatique du nombre exact d'enregistrements entre la source et chaque base cible (Tableau~\ref{tab:migration_results}).
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Bilan de vérification post-migration entre SQLite et les bases PostgreSQL cibles.}
+\label{tab:migration_results}
+\begin{tabular}{@{}l l c c c@{}}
+\toprule
+\textbf{Table source (SQLite)} & \textbf{Base / Table cible (PostgreSQL)} & \textbf{Source} & \textbf{Cible} & \textbf{Intégrité} \\
+\midrule
+\texttt{e\_learning\_user} & \texttt{auth\_db.users} & 10 & 10 & 100\% \\
+\texttt{e\_learning\_category} & \texttt{course\_db.categories} & 9 & 9 & 100\% \\
+\texttt{e\_learning\_course} & \texttt{course\_db.courses} & 3 & 3 & 100\% \\
+\texttt{e\_learning\_coursedocument} & \texttt{course\_db.course\_documents} & 3 & 3 & 100\% \\
+\texttt{e\_learning\_enrollment} & \texttt{course\_db.enrollments} & 4 & 4 & 100\% \\
+\texttt{e\_learning\_comment} & \texttt{community\_db.comments} & 1 & 1 & 100\% \\
+\texttt{e\_learning\_notification} & \texttt{community\_db.notifications} & 8 & 8 & 100\% \\
+\texttt{e\_learning\_useractivity} & \texttt{community\_db.user\_activities} & 77 & 77 & 100\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Scénario 3 : Déploiement Hybride (\texttt{uy1-learning-hybrid.npe-techs.com})}
+Dans un contexte universitaire réel, la direction des systèmes d'information impose fréquemment que les données académiques sensibles demeurent hébergées sur un serveur interne ou souverain, tout en exposant le portail web via le Cloud public pour absorber le trafic étudiant.
+
+Le fichier \texttt{docker-compose.hybrid.yml} matérialise cette topologie :
+\begin{itemize}
+    \item \textbf{Plan applicatif Cloud (Serveur 1, \texttt{77.216.156.186:8088}) :} Exécute les conteneurs \textit{stateless} (\texttt{gateway}, \texttt{frontend}, \texttt{auth-service}, \texttt{course-service}, \texttt{community-service}) ainsi qu'un cache Redis local pour accélérer les lectures.
+    \item \textbf{Plan données distant (\texttt{167.86.88.92:47811}) :} Héberge les bases PostgreSQL ciblées via la variable \texttt{HYBRID\_DB\_HOST}.
+\end{itemize}
+
+\section{Scénario 4 : Déploiement Distribué Multi-Serveurs (\texttt{uy1-learning-dist.npe-techs.com})}
+Afin d'éliminer le point de défaillance unique (\textit{SPOF}) sur la couche applicative et de répartir la charge entre deux machines physiques distinctes, nous avons déployé une topologie distribuée entre le Serveur 1 et le Serveur 2 (Figure~\ref{fig:distributed_arch}).
+
+\textbf{Contrainte critique de sécurité sur le Serveur 2 :} Un audit préalable (\texttt{ss -tulpn} et \texttt{docker ps}) a révélé que le Serveur 2 (\texttt{167.86.88.92}) héberge déjà plus de vingt conteneurs de production ainsi que les ports standards (\texttt{80}, \texttt{443}, \texttt{5432}, \texttt{6443}). Pour garantir une isolation absolue sans perturber la production existante, notre nœud worker a été déployé dans un répertoire dédié (\texttt{/home/patrice/tp-elearning-worker}) sur une plage de ports non standards et vérifiée libre : \texttt{47811} (PostgreSQL), \texttt{47812} (\texttt{course-service} Nœud 2) et \texttt{47813} (\texttt{community-service}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm,
+    srv/.style={rectangle, rounded corners=6pt, draw=ocean, thick, fill=ocean!4, inner sep=10pt},
+    comp/.style={rectangle, rounded corners=3pt, draw=oceandark, fill=white, font=\scriptsize, align=center, inner sep=5pt}
+]
+    \node[srv, minimum width=6.2cm, minimum height=4.2cm] (s1) {};
+    \node[above=0.05cm of s1.north, font=\footnotesize\bfseries, color=ocean] {Serveur 1 : 77.216.156.186};
+    \node[comp] (nginx1) at ($(s1.north)+(0,-0.8)$) {\textbf{Nginx Host HTTPS (:443)} + \textbf{Gateway (:8090)}\\Load Balancer Round-Robin};
+    \node[comp] (fe1) at ($(s1.center)+(-1.5,-0.2)$) {Frontend SPA\\Auth Service};
+    \node[comp] (c1) at ($(s1.center)+(1.5,-0.2)$) {Course Service\\(\texttt{srv1-77.216.156.186})};
+    \node[comp] (red1) at ($(s1.south)+(0,0.6)$) {Redis (:47815)};
+
+    \node[srv, right=1.8cm of s1, minimum width=6.2cm, minimum height=4.2cm, draw=sunset, fill=sunset!4] (s2) {};
+    \node[above=0.05cm of s2.north, font=\footnotesize\bfseries, color=sunset] {Serveur 2 (Isolé) : 167.86.88.92};
+    \node[comp] (c2) at ($(s2.north)+(0,-0.9)$) {Course Service Nœud 2 (:47812)\\(\texttt{srv2-167.86.88.92})};
+    \node[comp] (comm2) at ($(s2.center)+(0,-0.1)$) {Community Service (:47813)};
+    \node[comp] (pg2) at ($(s2.south)+(0,0.6)$) {PostgreSQL 16 (:47811)\\(\texttt{auth\_db}, \texttt{course\_db}, \texttt{community\_db})};
+
+    \draw[-{Stealth}, thick, ocean] (nginx1.east) -- node[above, font=\scriptsize] {50\% trafic} (c2.west);
+    \draw[-{Stealth}, thick, ocean] (nginx1.south) -- (c1.north);
+    \draw[-{Stealth}, thick, sunset] (nginx1.east) |- (comm2.west);
+    \draw[-{Stealth}, dashed] (c1.south) |- (pg2.west);
+\end{tikzpicture}
+\caption{Topologie distribuée opérationnelle sur deux serveurs avec isolation des ports sur le Serveur 2.}
+\label{fig:distributed_arch}
+\end{figure}
+
+\section{Scénario 5 : Orchestration Kubernetes (\texttt{k3s}) et CI/CD GitHub Actions}
+Pour automatiser la haute disponibilité au niveau des conteneurs, nous avons déployé un cluster Kubernetes léger (\texttt{k3s v1.37.2+k3s1}) sur le Serveur 1 et exposé l'application via \texttt{https://uy1-learning.npe-techs.com} (NodePort \texttt{30080}).
+\begin{itemize}
+    \item \textbf{Redondance :} Chaque microservice (\texttt{auth-service}, \texttt{course-service}, \texttt{community-service}) et le \texttt{frontend} s'exécutent avec \textbf{2 réplicas} et des sondes \texttt{readinessProbe} sur \texttt{/health}.
+    \item \textbf{Persistance :} PostgreSQL dispose d'un \texttt{PersistentVolumeClaim} de 2 Go et d'une initialisation via \texttt{ConfigMap}.
+    \item \textbf{CI/CD GitHub Actions (\texttt{.github/workflows/ci-cd.yml}) :} À chaque \texttt{push} sur la branche \texttt{main}, le pipeline vérifie les imports Python des trois microservices, construit et publie les 5 images Docker sur GitHub Container Registry (\texttt{ghcr.io}), et déclenche le redéploiement SSH.
+\end{itemize}

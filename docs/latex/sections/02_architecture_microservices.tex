@@ -1,0 +1,84 @@
+\chapter{Conception de l'Architecture Microservices et Découplage Frontend/Backend}
+
+\section{Audit du Monolithe Django Initial}
+L'analyse du code source initial (\texttt{e\_learning/models.py} et \texttt{e\_learning/views.py}) met en évidence un couplage fort entre neuf entités relationnelles au sein d'une base SQLite unique (\texttt{db.sqlite3}) :
+\begin{enumerate}
+    \item \textbf{Gestion des identités :} \texttt{User} (rôles \texttt{ADMIN}, \texttt{TEACHER}, \texttt{STUDENT}, niveaux L1--L3).
+    \item \textbf{Catalogue pédagogique :} \texttt{Category}, \texttt{Course}, \texttt{CourseDocument}, \texttt{Enrollment}.
+    \item \textbf{Interactions communautaires :} \texttt{Comment}, \texttt{ForumTopic}, \texttt{ForumPost}, \texttt{Notification}, \texttt{UserActivity}.
+\end{enumerate}
+
+Dans cette architecture MVT (\textit{Model-View-Template}), le serveur Django génère directement le HTML côté serveur et maintient les sessions utilisateur en base de données. Trois verrous majeurs empêchent son passage direct en architecture distribuée :
+\begin{itemize}
+    \item \textbf{Verrouillage d'écriture SQLite :} SQLite n'autorise qu'un seul écrivain simultané, provoquant des erreurs \texttt{database is locked} sous charge concurrente.
+    \item \textbf{Couplage de présentation :} Les vues HTML sont liées aux modèles ORM ; il est impossible de déployer le frontend sur un CDN ou un conteneur Nginx léger indépendamment du backend.
+    \item \textbf{État de session local :} Les sessions Django par défaut rendent difficile la répartition de charge entre deux serveurs distincts sans partage d'état.
+\end{itemize}
+
+\section{Décomposition par Domaines (\textit{Domain-Driven Design})}
+Conformément aux patrons de conception décrits par Newman~\cite{newman2021} et Richardson~\cite{richardson2018}, nous avons scindé le monolithe en \textbf{trois microservices métiers autonomes} écrits avec \textbf{FastAPI}, complétés par un \textbf{API Gateway Nginx} et un \textbf{Frontend SPA} entièrement séparé (Figure~\ref{fig:microservices_arch}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.9cm and 0.6cm,
+    box/.style={rectangle, rounded corners=4pt, draw=oceandark, fill=white, thick, align=center, inner sep=6pt, font=\footnotesize},
+    svc/.style={rectangle, rounded corners=4pt, draw=ocean, fill=ocean!10, thick, align=center, inner sep=7pt, font=\footnotesize},
+    db/.style={cylinder, shape border rotate=90, draw=sunset, fill=sunset!10, thick, aspect=0.25, align=center, inner sep=5pt, font=\scriptsize}
+]
+    \node[box, fill=slate!10] (client) {\textbf{Navigateur Client}\\HTML5 / Tailwind / Alpine.js};
+    \node[box, below=0.8cm of client, fill=oceandark, text=white, minimum width=10cm] (gw) {\textbf{API Gateway (Nginx)} — Port 80 / 443\\Routage \texttt{/api/v1/*}, Load Balancing \textit{Round-Robin}, Failover};
+
+    \node[svc, below left=1.2cm and 1.8cm of gw] (fe) {\textbf{Frontend SPA}\\Nginx Statique\\(\texttt{index.html}, \texttt{app.js})};
+    \node[svc, below left=1.2cm and -0.4cm of gw] (auth) {\textbf{auth-service}\\FastAPI :8001\\JWT + PBKDF2/Bcrypt};
+    \node[svc, below right=1.2cm and -0.4cm of gw] (course) {\textbf{course-service}\\FastAPI :8002\\Cours, PDF, Inscriptions};
+    \node[svc, below right=1.2cm and 1.8cm of gw] (comm) {\textbf{community-service}\\FastAPI :8003\\Commentaires, Forum, Stats};
+
+    \node[db, below=1.0cm of auth] (authdb) {\texttt{auth\_db}\\PostgreSQL 16};
+    \node[db, below=1.0cm of course] (coursedb) {\texttt{course\_db}\\PostgreSQL 16};
+    \node[db, below=1.0cm of comm] (commdb) {\texttt{community\_db}\\PostgreSQL 16};
+    \node[box, right=0.5cm of coursedb, draw=red!70!black, fill=red!5, font=\scriptsize] (redis) {\textbf{Redis 7}\\Cache};
+
+    \draw[-{Stealth}, thick] (client) -- node[right, font=\scriptsize] {HTTPS + Bearer JWT} (gw);
+    \draw[-{Stealth}, thick] (gw) -- (fe);
+    \draw[-{Stealth}, thick] (gw) -- (auth);
+    \draw[-{Stealth}, thick] (gw) -- (course);
+    \draw[-{Stealth}, thick] (gw) -- (comm);
+    \draw[-{Stealth}, thick] (auth) -- (authdb);
+    \draw[-{Stealth}, thick] (course) -- (coursedb);
+    \draw[-{Stealth}, thick] (comm) -- (commdb);
+    \draw[-{Stealth}, dashed] (course) -- (redis);
+\end{tikzpicture}
+\caption{Architecture cible en microservices, API Gateway et Frontend SPA découplé.}
+\label{fig:microservices_arch}
+\end{figure}
+
+\section{Contrats d'API REST et Sécurité sans État (JWT)}
+Chaque microservice expose une API REST documentée automatiquement via OpenAPI/Swagger (\texttt{/docs}) et un point de terminaison de santé (\texttt{/health}) utilisé par Docker Compose et les sondes \texttt{readinessProbe} de Kubernetes.
+
+\begin{table}[H]
+\centering
+\caption{Répartition des routes API REST par microservice via l'API Gateway.}
+\label{tab:api_routes}
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+\textbf{Service} & \textbf{Port} & \textbf{Préfixe Gateway} & \textbf{Responsabilités principales} \\
+\midrule
+\texttt{auth-service} & 8001 & \texttt{/api/v1/auth/*}, \texttt{/users/*} & Inscription, connexion JWT, profil, gestion admin des utilisateurs. \\
+\texttt{course-service} & 8002 & \texttt{/api/v1/courses/*}, \texttt{/categories/*}, \texttt{/documents/*}, \texttt{/enrollments/*} & CRUD cours/catégories, upload/téléchargement PDF, inscriptions, progression. \\
+\texttt{community-service} & 8003 & \texttt{/api/v1/comments/*}, \texttt{/forum/*}, \texttt{/notifications/*}, \texttt{/stats/*} & Commentaires imbriqués, sujets/réponses du forum, notifications, statistiques. \\
+\texttt{frontend} & 80 & \texttt{/*} & Application SPA (Tailwind CSS + Alpine.js) consommant les API en \texttt{fetch()}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Authentification JWT et Compatibilité des Mots de Passe Django}
+Un défi technique majeur lors de la migration d'un monolithe Django vers un microservice FastAPI concerne les mots de passe existants : Django hache les mots de passe au format \texttt{pbkdf2\_sha256\$iterations\$salt\$hash}. Plutôt que d'invalider les comptes des étudiants existants, le module \texttt{security.py} de \texttt{auth-service} implémente une double vérification transparente :
+\begin{itemize}
+    \item Si l'empreinte stockée commence par \texttt{pbkdf2\_sha256\$}, la vérification reconstruit le condensat HMAC-SHA256 à l'identique de Django.
+    \item Les nouveaux comptes créés utilisent \texttt{bcrypt} via \texttt{passlib}.
+\end{itemize}
+Une fois authentifié, l'utilisateur reçoit un jeton JWT signé (\texttt{HS256}) contenant son identifiant (\texttt{sub}), son rôle (\texttt{user\_type}) et son niveau (\texttt{level}). Les services \texttt{course-service} et \texttt{community-service} valident ce jeton localement sans avoir à interroger \texttt{auth-service} à chaque requête, garantissant ainsi une latence minimale et une indépendance totale.
+
+\section{Séparation Stricte du Frontend (SPA)}
+Le frontend (\texttt{microservices/frontend/}) est servi par un conteneur Nginx minimaliste (\texttt{nginx:1.27-alpine}). Il ne possède aucun accès à la base de données ni aucun moteur de gabarits côté serveur. L'interface reprend l'identité visuelle de la plateforme (\textit{Outfit}, palette \textit{Ocean/Sunset}) et communique exclusivement avec l'API Gateway via des requêtes asynchrones \texttt{fetch()}. De plus, chaque microservice injecte les en-têtes HTTP \texttt{X-Service} et \texttt{X-Node-Name}, que le frontend affiche dynamiquement dans le pied de page pour matérialiser en direct le nœud serveur ayant traité la requête.

@@ -1,0 +1,68 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=2cm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{array}
+
+\definecolor{ocean}{HTML}{0891B2}
+\definecolor{oceandark}{HTML}{0F172A}
+
+\begin{document}
+
+\begin{center}
+    {\Large\textbf{UNIVERSITÉ DE YAOUNDÉ I}}\\[0.15cm]
+    {\normalsize FACULTÉ DES SCIENCES — DÉPARTEMENT D'INFORMATIQUE}\\[0.4cm]
+    \rule{\linewidth}{1.2pt}\\[0.3cm]
+    {\LARGE\bfseries\color{oceandark} FICHE DE CONTRIBUTION DES MEMBRES}\\[0.15cm]
+    {\large\color{ocean} UE INFO4027 — Déploiement d'Applications Web (Microservices, Hybride, Distribué, Kubernetes)}\\[0.2cm]
+    \rule{\linewidth}{1.2pt}
+\end{center}
+
+\vspace{0.4cm}
+\noindent\textbf{Projet :} Plateforme E-Learning UY1 (Architecture Microservices \& API REST)\\
+\textbf{Dépôt GitHub :} \texttt{https://github.com/neussi/TP-INFO4027-elearning-app}\\
+\textbf{Date :} Décembre 2026
+
+\vspace{0.6cm}
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.45}
+\begin{tabularx}{\textwidth}{|p{3.6cm}|p{3.2cm}|X|c|c|}
+\hline
+\textbf{Nom \& Prénom} & \textbf{Rôle Principal} & \textbf{Tâches et Livrables Réalisés} & \textbf{Part (\%)} & \textbf{Signature} \\
+\hline
+\textbf{NEUSSI NJIETCHEU Patrice Eugène} & Architecte Cloud, DevOps \& Infrastructure &
+\begin{minipage}[t]{\linewidth}
+\begin{itemize}
+    \item Découpage en 3 microservices FastAPI (\texttt{auth}, \texttt{course}, \texttt{community}), Gateway Nginx et Frontend SPA.
+    \item Configuration Docker Compose (Local, Hybride, Distribué 2 serveurs) et script de migration SQLite $\rightarrow$ PostgreSQL.
+    \item Déploiement sur les 2 serveurs, Cluster Kubernetes \texttt{k3s}, Nginx HTTPS Cloudflare et CI/CD GitHub Actions.
+\end{itemize}
+\end{minipage}
+& 55\% & \\
+\hline
+\textbf{DJUOMBESSY Fortune} & Développeur Backend Django \& Rédaction &
+\begin{minipage}[t]{\linewidth}
+\begin{itemize}
+    \item Conception initiale de la plateforme E-Learning Django (\texttt{e\_learning}), modèles métiers et base \texttt{db.sqlite3}.
+    \item Spécification des cas d'usage (Étudiants, Enseignants, Admins) et validation des données migrées.
+    \item Participation à la rédaction du chapitre scientifique, à la bibliographie et à la relecture du support Beamer.
+\end{itemize}
+\end{minipage}
+& 45\% & \\
+\hline
+\end{tabularx}
+\end{table}
+
+\vspace{0.8cm}
+\noindent\textbf{Déclaration d'authenticité :} Les membres soussignés attestent sur l'honneur que la répartition ci-dessus reflète fidèlement leur contribution effective à la conception, à l'implémentation, au déploiement sur serveurs et à la rédaction des livrables de ce projet.
+
+\end{document}

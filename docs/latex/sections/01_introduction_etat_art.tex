@@ -1,0 +1,50 @@
+\chapter{Introduction Générale et État de l'Art}
+
+\section{Contexte et Problématique}
+Les plateformes éducatives numériques occupent aujourd'hui une place centrale dans l'enseignement supérieur. Lorsqu'une application de gestion de cours est conçue dans un cadre académique initial, elle adopte fréquemment une architecture monolithique : l'interface utilisateur, la logique métier et l'accès aux données résident au sein d'un même processus applicatif. Si cette approche facilite le prototypage rapide en environnement local, elle révèle rapidement ses limites dès que la plateforme doit être exploitée en production par plusieurs centaines d'étudiants simultanément.
+
+Dans le cadre de ce travail, nous partons d'une application existante développée avec Django 4.2.6 et SQLite (\texttt{db.sqlite3}), destinée aux étudiants de Licence Informatique (L1, L2, L3). Cette plateforme gère l'authentification des utilisateurs (étudiants, enseignants, administrateurs), la publication de cours, le téléchargement de supports PDF, le suivi de progression, les commentaires et un forum de discussion.
+
+La problématique scientifique et technique adressée dans ce chapitre est la suivante : \textit{comment faire évoluer une application web monolithique locale vers une architecture microservices découplée, tout en garantissant l'intégrité des données lors de la migration, et en maîtrisant les compromis entre déploiement local, hybride, distribué multi-serveurs et orchestré sous Kubernetes ?}
+
+\section{Évolution Historique des Architectures de Déploiement Web}
+L'ingénierie du déploiement logiciel a connu cinq générations majeures au cours des trois dernières décennies, chacune répondant aux limites opérationnelles de la précédente (Figure~\ref{fig:timeline}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.4cm,
+    era/.style={rectangle, rounded corners=4pt, draw=ocean, fill=ocean!8, text width=13.5cm, inner sep=8pt, font=\small}
+]
+    \node[era] (e1) {\textbf{1995--2005 : Serveurs Physiques (\textit{Bare-Metal}) et CGI/LAMP}\\
+    Déploiement manuel via FTP/SSH sur un serveur dédié unique. Fort couplage matériel, temps d'indisponibilité élevé lors des mises à jour (\textit{downtime}), absence d'isolation entre dépendances.};
+    \node[era, below=of e1] (e2) {\textbf{2005--2013 : Monolithes MVC/MVT et Virtualisation (VMware, KVM)}\\
+    Consolidation de plusieurs machines virtuelles sur un hyperviseur. Meilleure isolation système, mais surcoût mémoire important (un OS complet par VM) et scalabilité uniquement verticale.};
+    \node[era, below=of e2] (e3) {\textbf{2013--2016 : Conteneurisation (Docker) et \textit{Twelve-Factor App}}\\
+    Partage du noyau Linux via \textit{namespaces} et \textit{cgroups}. Portabilité garantie entre poste développeur et serveur de production (\textit{« Build once, run anywhere »}).};
+    \node[era, below=of e3] (e4) {\textbf{2016--2021 : Microservices, API REST/JSON et Orchestration (Kubernetes)}\\
+    Découpage par domaines métiers indépendants, séparation stricte Frontend SPA / Backend API, tolérance aux pannes automatique et montée en charge horizontale.};
+    \node[era, below=of e4] (e5) {\textbf{2021--Présent : Architectures Hybrides, Multi-Cloud et GitOps CI/CD}\\
+    Combinaison de nœuds Cloud publics pour le calcul \textit{stateless} et d'infrastructures souveraines pour les données sensibles, pilotée par des pipelines automatisés.};
+
+    \draw[-{Stealth[length=3mm]}, thick, ocean] (e1.south) -- (e2.north);
+    \draw[-{Stealth[length=3mm]}, thick, ocean] (e2.south) -- (e3.north);
+    \draw[-{Stealth[length=3mm]}, thick, ocean] (e3.south) -- (e4.north);
+    \draw[-{Stealth[length=3mm]}, thick, ocean] (e4.south) -- (e5.north);
+\end{tikzpicture}
+\caption{Évolution chronologique des paradigmes de déploiement d'applications web.}
+\label{fig:timeline}
+\end{figure}
+
+\section{Fondements Théoriques des Systèmes Distribués}
+Le passage d'un déploiement local à une architecture distribuée ou hybride soumet l'application aux lois fondamentales des systèmes répartis :
+
+\subsection{Le Théorème CAP et la Souveraineté des Données}
+Formulé par Eric Brewer~\cite{brewer2012}, le théorème CAP stipule qu'un système distribué ne peut garantir simultanément plus de deux propriétés parmi la \textbf{Cohérence} (\textit{Consistency}), la \textbf{Disponibilité} (\textit{Availability}) et la \textbf{Tolérance au partitionnement} (\textit{Partition Tolerance}). Dans le contexte d'une plateforme universitaire répartie sur deux serveurs distants ou en mode hybride :
+\begin{itemize}
+    \item Les microservices de calcul (\texttt{auth-service}, \texttt{course-service}, \texttt{community-service}) sont conçus sans état (\textit{stateless}) grâce à l'authentification par jetons JWT (\textit{JSON Web Tokens}). Ils privilégient la \textbf{Disponibilité} : plusieurs réplicas peuvent tomber en panne sans interrompre le service.
+    \item La persistance relationnelle (PostgreSQL) centralise l'état critique (notes, inscriptions, comptes) en privilégiant la \textbf{Cohérence} forte (ACID), tandis qu'un cache Redis atténue la latence réseau sur les lectures fréquentes.
+\end{itemize}
+
+\subsection{Styles Architecturaux : Monolithe vs Microservices}
+Selon Fowler et Lewis~\cite{fowler2014}, l'architecture microservices consiste à structurer une application comme un ensemble de petits services autonomes, chacun s'exécutant dans son propre processus et communiquant par des mécanismes légers (typiquement HTTP/REST~\cite{fielding2000}). Contrairement au monolithe où une fuite mémoire ou un blocage SQLite affecte toute la plateforme, l'isolation par service permet un déploiement, une mise à l'échelle et une maintenance indépendants.

@@ -1,0 +1,148 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc}
+
+\definecolor{ocean}{HTML}{0891B2}
+\definecolor{oceandark}{HTML}{0F172A}
+\definecolor{slate}{HTML}{475569}
+\definecolor{sunset}{HTML}{EA580C}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{codeborder}{HTML}{CBD5E1}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=ocean,
+    citecolor=sunset,
+    urlcolor=ocean,
+    pdftitle={Déploiement d'Applications Web : Du Monolithe aux Microservices Distribués et Kubernetes},
+    pdfauthor={Équipe TP INFO4027 — Université de Yaoundé I}
+}
+
+\lstset{
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeborder},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    tabsize=2
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{slate}{\textit{TP INFO4027 — Déploiement d'Applications Web}}}
+\fancyhead[R]{\small\textcolor{ocean}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+% ==================== PAGE DE GARDE ====================
+\begin{titlepage}
+    \centering
+    \vspace*{0.5cm}
+    {\large\textbf{UNIVERSITÉ DE YAOUNDÉ I}}\\[0.2cm]
+    {\normalsize FACULTÉ DES SCIENCES — DÉPARTEMENT D'INFORMATIQUE}\\[0.2cm]
+    {\small\textcolor{ocean}{\textbf{Année Académique 2026 -- 2027}}}\\[1.5cm]
+
+    \rule{\linewidth}{1.5pt}\\[0.6cm]
+    {\Huge\bfseries\color{oceandark} Déploiement d'Applications Web :\\[0.3cm]
+    \Large\color{ocean} Transition d'un Monolithe vers une Architecture Microservices avec API REST, Frontend Découplé, Migration de Données et Orchestration Distribuée}\\[0.4cm]
+    \rule{\linewidth}{1.5pt}\\[1.2cm]
+
+    {\large\textit{Étude de cas appliquée à la plateforme universitaire E-Learning (L1--L3)}}\\[1.5cm]
+
+    \begin{flushleft}
+    \textbf{Unité d'Enseignement :} INFO4027 — Déploiement et Administration des Systèmes Web\\[0.3cm]
+    \textbf{Membres du Groupe :}\\
+    \begin{itemize}
+        \item \textbf{NEUSSI NJIETCHEU Patrice Eugène} (Architecture, Serveurs, Kubernetes, CI/CD)
+        \item \textbf{DJUOMBESSY Fortune} (Base applicative, Modèles métiers, Documentation)
+        \item \textbf{Membres contributeurs} (voir Fiche de Contribution jointe)
+    \end{itemize}
+    \end{flushleft}
+
+    \vfill
+    {\small Dépôt GitHub : \url{https://github.com/neussi/TP-INFO4027-elearning-app}}\\
+    {\small Plateformes en ligne : \url{https://uy1-learning.npe-techs.com} $|$ \url{https://uy1-learning-dist.npe-techs.com} $|$ \url{https://uy1-learning-hybrid.npe-techs.com}}\\[0.5cm]
+    {\large Décembre 2026}
+\end{titlepage}
+
+% ==================== RÉSUMÉ ====================
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+Le déploiement d'applications web modernes impose aujourd'hui de concilier disponibilité, maintenabilité, souveraineté des données et passage à l'échelle. À travers l'étude de cas concrète d'une plateforme universitaire d'apprentissage en ligne (\textit{E-Learning} pour les niveaux L1, L2 et L3), ce chapitre scientifique analyse la transformation complète d'une application monolithique Django/SQLite vers une architecture modulaire en microservices (FastAPI, PostgreSQL, Redis, API Gateway Nginx) accompagnée d'un frontend découplé (\textit{Single Page Application}).
+
+Nous retraçons d'abord l'évolution historique des paradigmes de déploiement web, depuis l'hébergement physique jusqu'à l'orchestration de conteneurs. Nous détaillons ensuite cinq scénarios expérimentaux effectivement déployés et mesurés sur une infrastructure réelle composée d'un poste local et de deux serveurs distants : (1) déploiement local conteneurisé, (2) migration de données sans perte (\textit{zero-loss}) de SQLite vers PostgreSQL, (3) déploiement hybride entre nœuds Cloud et base de données distante, (4) déploiement distribué avec répartition de charge \textit{Round-Robin} sur deux serveurs physiques et isolation stricte d'un serveur de production existant, et (5) orchestration Kubernetes (\texttt{k3s}) couplée à un pipeline CI/CD GitHub Actions. Les mesures empiriques de latence et les captures d'écran flux par flux démontrent la viabilité opérationnelle et les compromis propres à chaque topologie.
+
+\vspace{0.5cm}
+\noindent\textbf{Mots-clés :} Déploiement web, Microservices, API REST, Séparation Frontend/Backend, Docker Compose, Migration de données, Architecture Hybride, Répartition de charge, Kubernetes, CI/CD.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+% ==================== CORPS DU CHAPITRE ====================
+\input{sections/01_introduction_etat_art}
+\input{sections/02_architecture_microservices}
+\input{sections/03_scenarios_deploiement}
+\input{sections/04_resultats_captures}
+
+% ==================== DÉCLARATION IA ====================
+\chapter*{Déclaration d'Utilisation de l'Intelligence Artificielle}
+\addcontentsline{toc}{chapter}{Déclaration d'Utilisation de l'Intelligence Artificielle}
+Conformément aux directives pédagogiques du cours INFO4027, les auteurs déclarent avoir eu recours à des outils d'assistance par Intelligence Artificielle de manière encadrée et vérifiée durant la réalisation de ce travail :
+\begin{itemize}
+    \item \textbf{Assistance technique et automatisation :} Génération de squelettes de fichiers de configuration (\texttt{Dockerfile}, \texttt{docker-compose.*.yml}, manifestes Kubernetes, workflow GitHub Actions) et structuration des microservices FastAPI.
+    \item \textbf{Vérification et validation humaine :} L'ensemble des configurations réseau, l'audit des ports de production sur le second serveur, l'exécution des scripts de migration, la configuration DNS/TLS sur Cloudflare et Nginx, les tests de latence réels ainsi que la relecture critique du présent chapitre ont été intégralement exécutés, vérifiés et validés manuellement par l'équipe sur nos deux serveurs réels.
+\end{itemize}
+
+% ==================== BIBLIOGRAPHIE ====================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{chapter}{Bibliographie}
+
+\bibitem{fielding2000}
+R. T. Fielding, \textit{Architectural Styles and the Design of Network-based Software Architectures}, Doctoral dissertation, University of California, Irvine, 2000.
+
+\bibitem{fowler2014}
+M. Fowler et J. Lewis, \textit{Microservices: a definition of this new architectural term}, martinfowler.com, mars 2014.
+
+\bibitem{newman2021}
+S. Newman, \textit{Building Microservices: Designing Fine-Grained Systems}, 2e édition, O'Reilly Media, 2021.
+
+\bibitem{merkel2014}
+D. Merkel, \textit{Docker: Lightweight Linux Containers for Consistent Development and Deployment}, Linux Journal, vol. 2014, no 239, 2014.
+
+\bibitem{burns2016}
+B. Burns, B. Grant, D. Oppenheimer, E. Brewer et J. Wilkes, \textit{Borg, Omega, and Kubernetes}, Communications of the ACM, vol. 59, no 5, pp. 50--57, 2016.
+
+\bibitem{brewer2012}
+E. Brewer, \textit{CAP Twelve Years Later: How the "Rules" Have Changed}, Computer, vol. 45, no 2, pp. 23--29, IEEE, 2012.
+
+\bibitem{richardson2018}
+C. Richardson, \textit{Microservices Patterns: With examples in Java}, Manning Publications, 2018.
+
+\end{thebibliography}
+
+\end{document}
