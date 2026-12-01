@@ -1,0 +1,54 @@
+# Serveur 2 (167.86.88.92) - Nœud Worker Distribué (Ports isolés 47811-47813, aucun conflit avec la prod)
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tp-elearning-postgres-s2
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: elearning
+      POSTGRES_PASSWORD: elearning_secret
+      POSTGRES_DB: postgres
+    volumes:
+      - tp_elearning_pgdata_s2:/var/lib/postgresql/data
+      - ./microservices/migration/init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql:ro
+    ports:
+      - "47811:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U elearning"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  course-service:
+    build: ./microservices/course-service
+    container_name: tp-elearning-course-s2
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://elearning:elearning_secret@postgres:5432/course_db
+      REDIS_URL: redis://77.216.156.186:47815/0
+      JWT_SECRET: ${JWT_SECRET:-super-secret-elearning-jwt-key-change-in-prod}
+      NODE_NAME: srv2-167.86.88.92
+    volumes:
+      - ./media:/app/media
+    ports:
+      - "47812:8002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  community-service:
+    build: ./microservices/community-service
+    container_name: tp-elearning-community-s2
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://elearning:elearning_secret@postgres:5432/community_db
+      JWT_SECRET: ${JWT_SECRET:-super-secret-elearning-jwt-key-change-in-prod}
+      NODE_NAME: srv2-167.86.88.92
+    ports:
+      - "47813:8003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  tp_elearning_pgdata_s2:

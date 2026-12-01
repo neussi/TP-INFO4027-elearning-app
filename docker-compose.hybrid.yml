@@ -1,0 +1,57 @@
+# Scénario Hybride :
+# - Nœud Cloud (Serveur 1) : Gateway, Frontend SPA, Microservices stateless, Cache Redis
+# - Nœud On-Premise (Local / Tunnel VPN WireGuard) : Base de données PostgreSQL souveraine
+# Définir HYBRID_DB_HOST (ex: IP VPN WireGuard du serveur local) dans .env
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: elearning-redis-hybrid
+    restart: unless-stopped
+
+  auth-service:
+    build: ./microservices/auth-service
+    container_name: elearning-auth-hybrid
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://elearning:${DB_PASSWORD:-elearning_secret}@${HYBRID_DB_HOST:-host.docker.internal}:${HYBRID_DB_PORT:-5439}/auth_db
+      JWT_SECRET: ${JWT_SECRET:-super-secret-elearning-jwt-key-change-in-prod}
+      NODE_NAME: cloud-hybrid-auth
+
+  course-service:
+    build: ./microservices/course-service
+    container_name: elearning-course-hybrid
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://elearning:${DB_PASSWORD:-elearning_secret}@${HYBRID_DB_HOST:-host.docker.internal}:${HYBRID_DB_PORT:-5439}/course_db
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-super-secret-elearning-jwt-key-change-in-prod}
+      NODE_NAME: cloud-hybrid-course
+    volumes:
+      - ./media:/app/media
+
+  community-service:
+    build: ./microservices/community-service
+    container_name: elearning-community-hybrid
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://elearning:${DB_PASSWORD:-elearning_secret}@${HYBRID_DB_HOST:-host.docker.internal}:${HYBRID_DB_PORT:-5439}/community_db
+      JWT_SECRET: ${JWT_SECRET:-super-secret-elearning-jwt-key-change-in-prod}
+      NODE_NAME: cloud-hybrid-community
+
+  frontend:
+    build: ./microservices/frontend
+    container_name: elearning-frontend-hybrid
+    restart: unless-stopped
+
+  gateway:
+    build: ./microservices/gateway
+    container_name: elearning-gateway-hybrid
+    restart: unless-stopped
+    ports:
+      - "8088:80"
+    depends_on:
+      - auth-service
+      - course-service
+      - community-service
+      - frontend

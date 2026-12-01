@@ -1,0 +1,47 @@
+# Serveur 1 (77.216.156.186) - Nœud Principal & Load Balancer
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: elearning-redis-s1
+    restart: unless-stopped
+    ports:
+      - "47815:6379"
+
+  auth-service:
+    build: ./microservices/auth-service
+    container_name: elearning-auth-s1
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://elearning:elearning_secret@167.86.88.92:47811/auth_db
+      JWT_SECRET: ${JWT_SECRET:-super-secret-elearning-jwt-key-change-in-prod}
+      NODE_NAME: srv1-77.216.156.186
+
+  course-service:
+    build: ./microservices/course-service
+    container_name: elearning-course-s1
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://elearning:elearning_secret@167.86.88.92:47811/course_db
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-super-secret-elearning-jwt-key-change-in-prod}
+      NODE_NAME: srv1-77.216.156.186
+    volumes:
+      - ./media:/app/media
+
+  frontend:
+    build: ./microservices/frontend
+    container_name: elearning-frontend-s1
+    restart: unless-stopped
+
+  gateway:
+    build: ./microservices/gateway
+    container_name: elearning-gateway-s1
+    restart: unless-stopped
+    volumes:
+      - ./microservices/gateway/nginx.distributed.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "80:80"
+    depends_on:
+      - auth-service
+      - course-service
+      - frontend

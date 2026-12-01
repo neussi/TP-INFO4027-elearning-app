@@ -1,0 +1,3 @@
+CREATE DATABASE auth_db;
+CREATE DATABASE course_db;
+CREATE DATABASE community_db;

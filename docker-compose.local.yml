@@ -1,0 +1,83 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: elearning-postgres-local
+    environment:
+      POSTGRES_USER: elearning
+      POSTGRES_PASSWORD: elearning_secret
+      POSTGRES_DB: postgres
+    volumes:
+      - postgres_local_data:/var/lib/postgresql/data
+      - ./microservices/migration/init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql:ro
+    ports:
+      - "5440:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U elearning"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: elearning-redis-local
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  auth-service:
+    build: ./microservices/auth-service
+    container_name: elearning-auth-local
+    environment:
+      DATABASE_URL: postgresql://elearning:elearning_secret@postgres:5432/auth_db
+      JWT_SECRET: ${JWT_SECRET:-super-secret-elearning-jwt-key-change-in-prod}
+      NODE_NAME: local-auth-1
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  course-service:
+    build: ./microservices/course-service
+    container_name: elearning-course-local
+    environment:
+      DATABASE_URL: postgresql://elearning:elearning_secret@postgres:5432/course_db
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-super-secret-elearning-jwt-key-change-in-prod}
+      NODE_NAME: local-course-1
+    volumes:
+      - ./media:/app/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  community-service:
+    build: ./microservices/community-service
+    container_name: elearning-community-local
+    environment:
+      DATABASE_URL: postgresql://elearning:elearning_secret@postgres:5432/community_db
+      JWT_SECRET: ${JWT_SECRET:-super-secret-elearning-jwt-key-change-in-prod}
+      NODE_NAME: local-community-1
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./microservices/frontend
+    container_name: elearning-frontend-local
+
+  gateway:
+    build: ./microservices/gateway
+    container_name: elearning-gateway-local
+    ports:
+      - "8080:80"
+    depends_on:
+      - auth-service
+      - course-service
+      - community-service
+      - frontend
+
+volumes:
+  postgres_local_data:

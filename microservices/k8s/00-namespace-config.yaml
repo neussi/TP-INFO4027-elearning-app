@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: elearning
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: elearning-secrets
+  namespace: elearning
+type: Opaque
+stringData:
+  JWT_SECRET: "super-secret-elearning-jwt-key-change-in-prod"
+  POSTGRES_USER: "elearning"
+  POSTGRES_PASSWORD: "elearning_secret"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: elearning-init-sql
+  namespace: elearning
+data:
+  init-dbs.sql: |
+    CREATE DATABASE auth_db;
+    CREATE DATABASE course_db;
+    CREATE DATABASE community_db;
