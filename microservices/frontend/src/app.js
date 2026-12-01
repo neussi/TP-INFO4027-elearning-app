@@ -1,6 +1,6 @@
 function elearningApp() {
   return {
-    tab: 'courses',
+    tab: 'home',
     courses: [],
     categories: [],
     enrollments: [],
